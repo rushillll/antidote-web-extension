@@ -1,3 +1,14 @@
 # Antidote
 
 An iPhone app for using Instagram and Facebook without short-form content.
+
+Antidote is being built in small pieces. So far it opens both sites, switches between them and keeps you logged in. It does not block anything yet.
+
+## Run it
+
+You need a Mac with Xcode 16 or later, and iOS 17 or later on the iPhone.
+
+1. Open `Antidote.xcodeproj` in Xcode.
+2. Pick an iPhone simulator at the top of the window and press Run (⌘R).
+
+To run it on your own iPhone, connect the phone, select the Antidote target, open **Signing & Capabilities** and choose your Apple Account as the team. Then pick your phone at the top and press Run.
