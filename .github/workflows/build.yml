@@ -26,9 +26,12 @@ jobs:
           xcrun simctl install "$device" build/Build/Products/Debug-iphonesimulator/Antidote.app
           mkdir screenshots
           for site in instagram facebook; do
-            xcrun simctl launch --terminate-running-process "$device" com.rushillll.antidote -selectedSite "$site"
+            launched=$(xcrun simctl launch --terminate-running-process "$device" com.rushillll.antidote -selectedSite "$site")
             sleep 30
+            kill -0 "${launched##* }" || { echo "Antidote stopped running on $site"; exit 1; }
             xcrun simctl io "$device" screenshot "screenshots/$site.png"
+            echo "--- Text on the $site screen"
+            swift .github/read-text.swift "screenshots/$site.png"
           done
 
       - uses: actions/upload-artifact@v4
