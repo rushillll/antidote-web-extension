@@ -12,6 +12,12 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Check that a local signing team is used
+        run: |
+          echo 'DEVELOPMENT_TEAM = ABCDE12345' > Config/Local.xcconfig
+          xcodebuild -showBuildSettings -project Antidote.xcodeproj -target Antidote | grep 'DEVELOPMENT_TEAM = ABCDE12345'
+          rm Config/Local.xcconfig
+
       - name: Build for the simulator
         run: |
           xcodebuild build-for-testing \

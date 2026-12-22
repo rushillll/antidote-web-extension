@@ -38,7 +38,69 @@ final class InstagramHidingTests: XCTestCase {
         XCTAssertEqual(visible, ["home"])
     }
 
+    func testReelsAreRemovedFromTheFeedThatComesWithThePage() async throws {
+        let webView = try await load("""
+        <script type="application/json" id="data">\(Self.feed)</script>
+        <script>
+        const feed = JSON.parse(document.getElementById("data").textContent).data.xdt_api__v1__feed__timeline__connection;
+        document.body.insertAdjacentHTML("beforeend", feed.edges.map(edge => `<p>${edge.node.id}</p>`).join(""));
+        </script>
+        """)
+
+        let posts = try await webView.evaluateJavaScript("[...document.querySelectorAll('p')].map(p => p.textContent)")
+        XCTAssertEqual(posts as? [String], ["photo", "carousel", "suggested photo"])
+    }
+
+    func testReelsAreRemovedFromTheFeedLoadedWhileScrolling() async throws {
+        let webView = try await load("<p></p>")
+        let posts = try await webView.callAsyncJavaScript("""
+        const { data } = await new Response(feed).json();
+        const { edges, page_info } = data.xdt_api__v1__feed__timeline__connection;
+        return [...edges.map(edge => edge.node.id), page_info.end_cursor];
+        """, arguments: ["feed": Self.feed], contentWorld: .page)
+
+        XCTAssertEqual(posts as? [String], ["photo", "carousel", "suggested photo", "next"])
+    }
+
+    func testReelsOutsideTheFeedDataAreLeftAlone() async throws {
+        let webView = try await load("<p></p>")
+        let count = try await webView.evaluateJavaScript("""
+        JSON.parse('{"feed_":1,"messages":[{"media":{"product_type":"clips"}}]}').messages.length
+        """)
+        XCTAssertEqual(count as? Int, 1)
+    }
+
+    func testReelThatReachesTheFeedIsBlankButKeepsItsHeight() async throws {
+        let webView = try await load("""
+        <article id="photo" style="height: 300px"><a href="/p/abc/">1h</a></article>
+        <article id="reel" style="height: 300px"><a href="/reel/abc/">1h</a></article>
+        """)
+
+        let result = try await webView.evaluateJavaScript("""
+        ["photo", "reel"].map(id => {
+            const post = document.getElementById(id);
+            return `${getComputedStyle(post).visibility} ${post.offsetHeight}`;
+        })
+        """)
+        XCTAssertEqual(result as? [String], ["visible 300", "hidden 300"])
+    }
+
     // MARK: - Helpers
+
+    /// A feed response in the shape Instagram sends, reduced to what matters here.
+    private static let feed = """
+    {"data": {"xdt_api__v1__feed__timeline__connection": {
+      "edges": [
+        {"node": {"id": "photo", "media": {"product_type": "feed"}, "explore_story": null}},
+        {"node": {"id": "reel", "media": {"product_type": "clips"}}},
+        {"node": {"id": "carousel", "media": {"product_type": "carousel_container", "carousel_media": [{"product_type": "carousel_item"}]}}},
+        {"node": {"id": "suggested reel", "media": null, "explore_story": {"media": {"product_type": "clips"}}}},
+        {"node": {"id": "suggested photo", "media": null, "explore_story": {"media": {"product_type": "feed"}}}},
+        {"node": {"id": "row of reels", "media": null, "clips_netego": {"items": []}}}
+      ],
+      "page_info": {"end_cursor": "next", "has_next_page": true}
+    }}}
+    """
 
     private func load(_ body: String) async throws -> WKWebView {
         let webView = SiteBrowser(site: .instagram).webView

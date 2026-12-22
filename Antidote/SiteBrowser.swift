@@ -20,8 +20,8 @@ final class SiteBrowser: NSObject, ObservableObject {
         configuration.allowsInlineMediaPlayback = true
         // Web views leave this out of their user agent. With it, sites serve their normal Safari version.
         configuration.applicationNameForUserAgent = "Version/18.0 Mobile/15E148 Safari/604.1"
-        if let hidingScript = site.hidingScript {
-            configuration.userContentController.addUserScript(hidingScript)
+        for script in site.hidingScripts {
+            configuration.userContentController.addUserScript(script)
         }
         webView = WKWebView(frame: .zero, configuration: configuration)
 
