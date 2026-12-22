@@ -14,10 +14,18 @@ jobs:
 
       - name: Build for the simulator
         run: |
-          xcodebuild build \
+          xcodebuild build-for-testing \
             -project Antidote.xcodeproj -scheme Antidote \
             -destination 'generic/platform=iOS Simulator' \
             -derivedDataPath build CODE_SIGNING_ALLOWED=NO
+
+      - name: Run the tests
+        run: |
+          device=$(xcrun simctl list devices available | grep -m1 'iPhone' | grep -oE '[0-9A-F-]{36}')
+          xcodebuild test-without-building \
+            -project Antidote.xcodeproj -scheme Antidote \
+            -destination "id=$device" \
+            -derivedDataPath build
 
       - name: Launch each site and take a screenshot
         run: |
