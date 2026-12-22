@@ -85,6 +85,72 @@ final class InstagramHidingTests: XCTestCase {
         XCTAssertEqual(result as? [String], ["visible 300", "hidden 300"])
     }
 
+    func testExploreKeepsPostsAndDropsReels() async throws {
+        let webView = try await load("<p></p>")
+        let result = try await webView.callAsyncJavaScript("""
+        const data = await new Response(explore).json();
+        const rows = data.sectional_items.map(section =>
+            section.layout_type + ": " + section.layout_content.medias.map(item => item.media.code).join(" ")
+        );
+        return [...rows, String(data.more_available)];
+        """, arguments: ["explore": Self.explore], contentWorld: .page)
+
+        XCTAssertEqual(result as? [String], ["media_grid: a b c", "media_grid: d e f", "media_grid: g", "true"])
+    }
+
+    func testReelLinksAreHiddenOnExploreOnly() async throws {
+        let webView = try await load("""
+        <main><a id="post" href="/p/abc/">post</a><a id="reel" href="/someone/reel/abc/">reel</a></main>
+        """, path: "/explore/")
+
+        let result = try await webView.callAsyncJavaScript("""
+        const visible = () => ["post", "reel"]
+            .filter(id => getComputedStyle(document.getElementById(id)).visibility === "visible").join(" ");
+        const onExplore = visible();
+        history.pushState(null, "", "/someone/");
+        return [onExplore, visible()];
+        """, contentWorld: .page)
+
+        XCTAssertEqual(result as? [String], ["post", "post reel"])
+    }
+
+    func testOpeningAReelIsBlockedAndEverythingElseIsNot() async throws {
+        let webView = try await load("<p></p>")
+        let result = try await webView.callAsyncJavaScript("""
+        JSON.parse('{"media": {"code": "reelcode", "product_type": "clips"}}');
+        return paths.filter(path => {
+            history.pushState(null, "", path);
+            return document.getElementById("antidote-block") !== null;
+        });
+        """, arguments: ["paths": [
+            "/reel/abc/", "/", "/reels/", "/reels/abc/", "/someone/", "/someone/reel/abc/", "/someone/reels/",
+            "/p/reelcode/", "/p/photo/", "/someone/p/reelcode/", "/explore/", "/direct/inbox/", "/stories/someone/1/",
+        ]], contentWorld: .page)
+
+        XCTAssertEqual(result as? [String], [
+            "/reel/abc/", "/reels/", "/reels/abc/", "/someone/reel/abc/", "/p/reelcode/", "/someone/p/reelcode/",
+        ])
+    }
+
+    func testReelOpenedFromALinkIsBlockedStraightAway() async throws {
+        let webView = try await load("<p></p>", path: "/reel/abc/")
+        let visible = try await visibleIDs(in: webView, among: ["antidote-block"])
+        XCTAssertEqual(visible, ["antidote-block"])
+    }
+
+    func testGoBackLeavesTheReel() async throws {
+        let webView = try await load("<p></p>", path: "/explore/")
+        let result = try await webView.callAsyncJavaScript("""
+        history.pushState(null, "", "/reel/abc/");
+        const left = new Promise(resolve => addEventListener("popstate", resolve, { once: true }));
+        document.querySelector("#antidote-block button").click();
+        await left;
+        return `${location.pathname} ${document.getElementById("antidote-block")}`;
+        """, contentWorld: .page)
+
+        XCTAssertEqual(result as? String, "/explore/ null")
+    }
+
     // MARK: - Helpers
 
     /// A feed response in the shape Instagram sends, reduced to what matters here.
@@ -102,12 +168,36 @@ final class InstagramHidingTests: XCTestCase {
     }}}
     """
 
-    private func load(_ body: String) async throws -> WKWebView {
+    /// An Explore response: one section without reels, and two whose patterns are built around a reel.
+    private static let explore = """
+    {"more_available": true, "sectional_items": [
+      {"layout_type": "media_grid", "layout_content": {"medias": [
+        {"media": {"code": "a", "product_type": "feed"}},
+        {"media": {"code": "b", "product_type": "carousel_container"}},
+        {"media": {"code": "c", "product_type": "feed"}}
+      ]}},
+      {"layout_type": "one_by_two_left", "layout_content": {
+        "one_by_two_item": {"clips": {"items": [{"media": {"code": "reel1", "product_type": "clips"}}]}},
+        "fill_items": [
+          {"media": {"code": "d", "product_type": "feed"}},
+          {"media": {"code": "reel2", "product_type": "clips"}},
+          {"media": {"code": "e", "product_type": "feed"}}
+        ]
+      }},
+      {"layout_type": "media_grid", "layout_content": {"medias": [
+        {"media": {"code": "f", "product_type": "feed"}},
+        {"media": {"code": "reel3", "product_type": "clips"}},
+        {"media": {"code": "g", "product_type": "feed"}}
+      ]}}
+    ]}
+    """
+
+    private func load(_ body: String, path: String = "/") async throws -> WKWebView {
         let webView = SiteBrowser(site: .instagram).webView
         // Only the page's own content matters here, not how the app reacts to navigation.
         webView.navigationDelegate = nil
         webView.frame = CGRect(x: 0, y: 0, width: 400, height: 800)
-        webView.loadHTMLString("<!DOCTYPE html><html><body>\(body)</body></html>", baseURL: SocialSite.instagram.homeURL)
+        webView.loadHTMLString("<!DOCTYPE html><html><body>\(body)</body></html>", baseURL: URL(string: "https://www.instagram.com\(path)"))
 
         for _ in 0..<100 {
             let ready = try? await webView.evaluateJavaScript("document.readyState === 'complete' && document.body.children.length > 0")
