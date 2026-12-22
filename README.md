@@ -12,3 +12,13 @@ You need a Mac with Xcode 16 or later, and iOS 17 or later on the iPhone.
 2. Pick an iPhone simulator at the top of the window and press Run (⌘R).
 
 To run it on your own iPhone, connect the phone, select the Antidote target, open **Signing & Capabilities** and choose your Apple Account as the team. Then pick your phone at the top and press Run.
+
+## Update it
+
+Quit Xcode, then run this in Terminal:
+
+```
+~/antidoteapp/update.sh
+```
+
+It gets the latest merged version, keeps your signing team and opens the project. To try a piece that isn't merged yet, add its branch name at the end.

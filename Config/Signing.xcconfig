@@ -1,0 +1,4 @@
+// Your signing team goes in Config/Local.xcconfig, which git ignores, so it never clashes with updates:
+//
+//     DEVELOPMENT_TEAM = ABCDE12345
+#include? "Local.xcconfig"
