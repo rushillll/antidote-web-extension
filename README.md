@@ -2,7 +2,7 @@
 
 An iPhone app for using Instagram and Facebook without short-form content.
 
-Antidote is being built in small pieces. So far it opens both sites, switches between them and keeps you logged in. It does not block anything yet.
+Antidote is being built in small pieces. So far it opens both sites, switches between them and keeps you logged in. On Instagram, the Reels tab is hidden.
 
 ## Run it
 
