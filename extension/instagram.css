@@ -28,8 +28,8 @@ html[data-antidote-page="explore"] main a[href*="/reel/"] {
 
 /* The screen that covers a reel when one is opened. */
 #antidote-screen {
-    --emerald: #50c878;
-    --beige: #f3e9d7;
+    --emerald: #002e23;
+    --beige: #fdfbd4;
     --brown: #2e1a0e;
 
     position: fixed;
@@ -43,7 +43,8 @@ html[data-antidote-page="explore"] main a[href*="/reel/"] {
     padding: 24px;
     text-align: center;
     font: 17px/1.4 system-ui, sans-serif;
-    color: var(--brown);
+    /* Brown can't be read on this green, so it is kept for the buttons. */
+    color: var(--beige);
     background: var(--emerald);
     touch-action: none;
 }
@@ -54,7 +55,7 @@ html[data-antidote-page="explore"] main a[href*="/reel/"] {
     width: 96px;
     height: 96px;
     margin-bottom: 8px;
-    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Crect x='4' y='4' width='120' height='120' rx='28' fill='%23f3e9d7'/%3E%3Cpath d='M64 98C64 82 65 72 64 56' fill='none' stroke='%234a2c17' stroke-width='7' stroke-linecap='round'/%3E%3Cpath d='M64 62C62 38 44 25 20 27C22 50 38 64 64 62Z' fill='%230b7a5b'/%3E%3Cpath d='M64 76C64 56 80 43 108 45C106 66 90 79 64 76Z' fill='%232fa36b'/%3E%3Cpath d='M34 106C40 93 88 93 94 106Z' fill='%234a2c17'/%3E%3C/svg%3E") center / contain no-repeat;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Crect x='4' y='4' width='120' height='120' rx='28' fill='%23fdfbd4'/%3E%3Cpath d='M64 98C64 82 65 72 64 56' fill='none' stroke='%234a2c17' stroke-width='7' stroke-linecap='round'/%3E%3Cpath d='M64 62C62 38 44 25 20 27C22 50 38 64 64 62Z' fill='%23002e23'/%3E%3Cpath d='M64 76C64 56 80 43 108 45C106 66 90 79 64 76Z' fill='%23002e23'/%3E%3Cpath d='M34 106C40 93 88 93 94 106Z' fill='%234a2c17'/%3E%3C/svg%3E") center / contain no-repeat;
 }
 
 #antidote-screen :is(h1, p) {
@@ -80,11 +81,11 @@ html[data-antidote-page="explore"] main a[href*="/reel/"] {
 }
 
 #antidote-screen button:hover {
-    background: #fbf5ea;
+    background: #fff;
 }
 
 #antidote-screen button:focus-visible {
-    outline: 3px solid var(--brown);
+    outline: 3px solid var(--beige);
     outline-offset: 2px;
 }
 
