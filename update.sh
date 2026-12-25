@@ -1,5 +1,5 @@
 #!/bin/bash
-# Gets the latest Antidote and opens it in Xcode.
+# Gets the latest Antidote.
 #
 #   ./update.sh            the latest merged version
 #   ./update.sh <branch>   a version that is still being reviewed
@@ -37,7 +37,7 @@ main() {
 
     git checkout --quiet --detach "origin/$branch"
     echo "Antidote is now at: $(git log -1 --format=%s)"
-    if command -v open > /dev/null; then open Antidote.xcodeproj; fi
+    echo "In Firefox, open about:debugging#/runtime/this-firefox and press Reload next to Antidote."
     exit
 }
 

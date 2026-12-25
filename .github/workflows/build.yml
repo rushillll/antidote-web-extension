@@ -1,6 +1,14 @@
 name: Build
 
-on: push
+# Only the iPhone app needs a Mac to build, so leave the browser extension out.
+on:
+  push:
+    paths:
+      - "Antidote/**"
+      - "Antidote.xcodeproj/**"
+      - "AntidoteTests/**"
+      - "Config/**"
+      - ".github/**"
 
 permissions:
   contents: read
