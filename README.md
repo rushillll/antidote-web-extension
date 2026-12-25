@@ -10,7 +10,7 @@ You need Firefox 128 or later.
 
 1. Open `about:debugging#/runtime/this-firefox` in Firefox.
 2. Press **Load Temporary Add-on…** and choose `manifest.json` in the `extension` folder.
-3. Press the green **A** in the toolbar to open Instagram.
+3. Press the sapling in the toolbar to open Instagram.
 
 Firefox removes temporary add-ons when it closes, so repeat these steps after a restart.
 

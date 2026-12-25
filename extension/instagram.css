@@ -28,6 +28,10 @@ html[data-antidote-page="explore"] main a[href*="/reel/"] {
 
 /* The screen that covers a reel when one is opened. */
 #antidote-screen {
+    --emerald: #50c878;
+    --beige: #f3e9d7;
+    --brown: #2e1a0e;
+
     position: fixed;
     inset: 0;
     z-index: 2147483647;
@@ -39,14 +43,23 @@ html[data-antidote-page="explore"] main a[href*="/reel/"] {
     padding: 24px;
     text-align: center;
     font: 17px/1.4 system-ui, sans-serif;
-    color: CanvasText;
-    background: Canvas;
-    color-scheme: light dark;
+    color: var(--brown);
+    background: var(--emerald);
     touch-action: none;
+}
+
+/* The same picture as logo.svg. */
+#antidote-screen::before {
+    content: "";
+    width: 96px;
+    height: 96px;
+    margin-bottom: 8px;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Crect x='4' y='4' width='120' height='120' rx='28' fill='%23f3e9d7'/%3E%3Cpath d='M64 98C64 82 65 72 64 56' fill='none' stroke='%234a2c17' stroke-width='7' stroke-linecap='round'/%3E%3Cpath d='M64 62C62 38 44 25 20 27C22 50 38 64 64 62Z' fill='%230b7a5b'/%3E%3Cpath d='M64 76C64 56 80 43 108 45C106 66 90 79 64 76Z' fill='%232fa36b'/%3E%3Cpath d='M34 106C40 93 88 93 94 106Z' fill='%234a2c17'/%3E%3C/svg%3E") center / contain no-repeat;
 }
 
 #antidote-screen :is(h1, p) {
     margin: 0;
+    color: inherit;
 }
 
 #antidote-screen h1 {
@@ -55,22 +68,26 @@ html[data-antidote-page="explore"] main a[href*="/reel/"] {
 }
 
 #antidote-screen button {
-    margin-top: 12px;
+    min-width: 200px;
     padding: 12px 28px;
     border: 0;
     border-radius: 12px;
     font: inherit;
     font-weight: 600;
-    color: Canvas;
-    background: CanvasText;
+    color: var(--brown);
+    background: var(--beige);
     cursor: pointer;
 }
 
-/* "Watch this reel" is the quieter choice. */
-#antidote-screen button + button {
-    margin-top: 0;
-    font-weight: 400;
-    color: CanvasText;
-    background: transparent;
-    text-decoration: underline;
+#antidote-screen button:hover {
+    background: #fbf5ea;
+}
+
+#antidote-screen button:focus-visible {
+    outline: 3px solid var(--brown);
+    outline-offset: 2px;
+}
+
+#antidote-screen p {
+    margin-bottom: 12px;
 }
