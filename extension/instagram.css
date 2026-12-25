@@ -12,11 +12,3 @@ a:is([href="/reels/"], [href="/reels"]),
 :is(div, span, li):has(> :only-child > :only-child > a:is([href="/reels/"], [href="/reels"]):only-child) {
     display: none !important;
 }
-
-/*
- Reels in the feed that instagram.js did not catch. They keep their height,
- because the feed stops loading when a post in it shrinks to nothing.
-*/
-article:has(a[href*="/reel/"]) {
-    visibility: hidden !important;
-}
