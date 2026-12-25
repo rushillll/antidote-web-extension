@@ -43,7 +43,7 @@ const explore = JSON.stringify({
 
 /** Stands in for a page element, with only what the script uses. */
 class Element {
-    constructor() { this.children = []; this.attributes = {}; this.listeners = {}; }
+    constructor() { this.children = []; this.attributes = {}; this.listeners = {}; this.style = {}; }
     append(...children) {
         for (const child of children) { child.parent = this; this.children.push(child); }
     }
@@ -60,6 +60,7 @@ const makeVideo = () => ({
     paused: false,
     pause() { this.paused = true; },
     async play() { this.paused = false; },
+    getBoundingClientRect: () => ({ left: 400, top: -50, right: 800, bottom: 650 }),
 });
 
 /** Runs the script in a fresh page-like world, with its own JSON, Response and address. */
@@ -79,7 +80,7 @@ function page(path = "/") {
         document: {
             documentElement: root,
             createElement: () => new Element(),
-            querySelectorAll: () => [video],
+            querySelectorAll: selector => selector === "video" ? [video] : [],
             addEventListener: (name, listener) => { pageListeners[name] = listener; },
         },
         history: {
@@ -90,6 +91,9 @@ function page(path = "/") {
             back() { this.wentBack = true; },
         },
         addEventListener() {},
+        requestAnimationFrame() {},
+        innerWidth: 1280,
+        innerHeight: 800,
     });
     vm.runInContext(script, context);
     return Object.assign(context, {
@@ -209,4 +213,10 @@ test("the Reels tab itself can't be watched, but the reel it leads to can", () =
     assert.equal(press(tab, "Watch this reel"), false);
     tab.go("/reels/abc/");
     assert.equal(press(tab, "Watch this reel"), true);
+});
+
+test("covers only the visible part of the reel", () => {
+    const { style, attributes } = page("/reel/abc/").screen();
+    assert.deepEqual({ ...style }, { left: "400px", top: "0px", width: "400px", height: "650px" });
+    assert.ok("data-over-video" in attributes);
 });

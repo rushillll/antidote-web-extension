@@ -26,19 +26,28 @@ html[data-antidote-page="explore"] main a[href*="/reel/"] {
     visibility: hidden !important;
 }
 
-/* The screen that covers a reel when one is opened. */
+/*
+ The screen that covers a reel when one is opened. instagram.js places it over
+ the video, and until there is one it waits in the middle, in the shape of a reel.
+*/
 #antidote-screen {
     --emerald: #002e23;
     --beige: #fdfbd4;
     --brown: #2e1a0e;
 
     position: fixed;
-    inset: 0;
+    box-sizing: border-box;
+    left: 50%;
+    top: 50%;
+    width: min(400px, 90vw);
+    height: min(710px, 90vh);
+    translate: -50% -50%;
+    overflow: hidden;
     z-index: 2147483647;
     display: flex;
     flex-direction: column;
     align-items: center;
-    justify-content: center;
+    justify-content: safe center;
     gap: 12px;
     padding: 24px;
     text-align: center;
@@ -49,9 +58,14 @@ html[data-antidote-page="explore"] main a[href*="/reel/"] {
     touch-action: none;
 }
 
+#antidote-screen[data-over-video] {
+    translate: none;
+}
+
 /* The same picture as logo.svg. */
 #antidote-screen::before {
     content: "";
+    flex: none;
     width: 96px;
     height: 96px;
     margin-bottom: 8px;
@@ -69,8 +83,10 @@ html[data-antidote-page="explore"] main a[href*="/reel/"] {
 }
 
 #antidote-screen button {
-    min-width: 200px;
-    padding: 12px 28px;
+    flex: none;
+    width: 200px;
+    max-width: 100%;
+    padding: 12px;
     border: 0;
     border-radius: 12px;
     font: inherit;

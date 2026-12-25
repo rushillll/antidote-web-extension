@@ -163,6 +163,40 @@
 
         // Outside <body>, which Instagram redraws.
         document.documentElement.append(screen);
+        followVideo();
+    }
+
+    // Keeps the screen exactly over the reel while the page loads, scrolls and resizes.
+    // Until there is a video to cover, instagram.css puts the screen in the middle.
+    function followVideo() {
+        if (!screen) return;
+        const area = reelArea();
+        screen.toggleAttribute("data-over-video", area !== null);
+        for (const side of ["left", "top", "width", "height"]) {
+            screen.style[side] = area ? `${area[side]}px` : "";
+        }
+        requestAnimationFrame(followVideo);
+    }
+
+    // The part of the window taken up by the reel: the video that shows the most.
+    function reelArea() {
+        // A reel opened on top of another page is in a dialog, and that page may have videos too.
+        const inDialog = document.querySelectorAll('[role="dialog"] video');
+        const videos = inDialog.length > 0 ? inDialog : document.querySelectorAll("video");
+
+        let largest = null;
+        for (const video of videos) {
+            const box = video.getBoundingClientRect();
+            const left = Math.max(box.left, 0);
+            const top = Math.max(box.top, 0);
+            const width = Math.min(box.right, innerWidth) - left;
+            const height = Math.min(box.bottom, innerHeight) - top;
+            if (width <= 0 || height <= 0) continue;
+            if (!largest || width * height > largest.width * largest.height) {
+                largest = { left, top, width, height };
+            }
+        }
+        return largest;
     }
 
     function button(label, action) {
