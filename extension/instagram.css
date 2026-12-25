@@ -51,13 +51,7 @@ html[data-antidote-page="explore"] main a[href*="/reel/"] {
     gap: 12px;
     padding: 24px;
     text-align: center;
-    /*
-     Kruisel is used only where it is installed. Its free version is for personal use,
-     so the file must not be added to this public repository or to the extension.
-    */
-    font: 17px/1.4 Kruisel, "Kruisel Demo", "Kruisel Regular", system-ui, sans-serif;
-    /* Kruisel has one weight, so stop the browser from faking a bold one. */
-    font-synthesis: none;
+    font: 600 17px/1.4 "Antidote Fredoka", system-ui, sans-serif;
     /* Brown can't be read on this green, so it is kept for the buttons. */
     color: var(--beige);
     background: var(--emerald);
@@ -78,14 +72,11 @@ html[data-antidote-page="explore"] main a[href*="/reel/"] {
     background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Crect x='4' y='4' width='120' height='120' rx='28' fill='%23fdfbd4'/%3E%3Cpath d='M64 98C64 82 65 72 64 56' fill='none' stroke='%234a2c17' stroke-width='7' stroke-linecap='round'/%3E%3Cpath d='M64 62C62 38 44 25 20 27C22 50 38 64 64 62Z' fill='%23002e23'/%3E%3Cpath d='M64 76C64 56 80 43 108 45C106 66 90 79 64 76Z' fill='%23002e23'/%3E%3Cpath d='M34 106C40 93 88 93 94 106Z' fill='%234a2c17'/%3E%3C/svg%3E") center / contain no-repeat;
 }
 
-#antidote-screen :is(h1, p) {
-    margin: 0;
-    color: inherit;
-}
-
 #antidote-screen h1 {
-    font-size: 22px;
-    font-weight: 600;
+    margin: 0 0 12px;
+    font: inherit;
+    font-size: 30px;
+    color: inherit;
 }
 
 #antidote-screen button {
@@ -96,7 +87,6 @@ html[data-antidote-page="explore"] main a[href*="/reel/"] {
     border: 0;
     border-radius: 12px;
     font: inherit;
-    font-weight: 600;
     color: var(--brown);
     background: var(--beige);
     cursor: pointer;
@@ -109,8 +99,4 @@ html[data-antidote-page="explore"] main a[href*="/reel/"] {
 #antidote-screen button:focus-visible {
     outline: 3px solid var(--beige);
     outline-offset: 2px;
-}
-
-#antidote-screen p {
-    margin-bottom: 12px;
 }

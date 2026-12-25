@@ -152,13 +152,11 @@
         screen = document.createElement("div");
         screen.id = "antidote-screen";
         screen.setAttribute("role", "dialog");
-        screen.setAttribute("aria-label", "This is a reel");
+        screen.setAttribute("aria-label", "Misclick?");
 
         const title = document.createElement("h1");
-        title.textContent = "This is a reel";
-        const message = document.createElement("p");
-        message.textContent = reel ? "Watch just this one, or go back?" : "Antidote keeps the Reels tab closed.";
-        screen.append(title, message, button("Go back", goBack));
+        title.textContent = "Misclick?";
+        screen.append(title, button("Go back", goBack));
         if (reel) screen.append(button("Watch this reel", () => watch(reel)));
 
         // Outside <body>, which Instagram redraws.
