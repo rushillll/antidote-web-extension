@@ -17,17 +17,17 @@ a:is([href="/reels/"], [href="/reels"]),
  Reels in the feed that instagram.js did not catch. They keep their height,
  because the feed stops loading when a post in it shrinks to nothing.
 */
-main article:has(a[href*="/reel/"]) {
+html[data-antidote-page="feed"] main article:has(a[href*="/reel/"]) {
     visibility: hidden !important;
 }
 
 /* Reels in the Explore grid that instagram.js did not catch. */
-html[data-antidote-explore] main a[href*="/reel/"] {
+html[data-antidote-page="explore"] main a[href*="/reel/"] {
     visibility: hidden !important;
 }
 
 /* The screen that covers a reel when one is opened. */
-#antidote-block {
+#antidote-screen {
     position: fixed;
     inset: 0;
     z-index: 2147483647;
@@ -45,16 +45,16 @@ html[data-antidote-explore] main a[href*="/reel/"] {
     touch-action: none;
 }
 
-#antidote-block :is(h1, p) {
+#antidote-screen :is(h1, p) {
     margin: 0;
 }
 
-#antidote-block h1 {
+#antidote-screen h1 {
     font-size: 22px;
     font-weight: 600;
 }
 
-#antidote-block button {
+#antidote-screen button {
     margin-top: 12px;
     padding: 12px 28px;
     border: 0;
@@ -64,4 +64,13 @@ html[data-antidote-explore] main a[href*="/reel/"] {
     color: Canvas;
     background: CanvasText;
     cursor: pointer;
+}
+
+/* "Watch this reel" is the quieter choice. */
+#antidote-screen button + button {
+    margin-top: 0;
+    font-weight: 400;
+    color: CanvasText;
+    background: transparent;
+    text-decoration: underline;
 }

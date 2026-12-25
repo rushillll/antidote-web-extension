@@ -56,6 +56,12 @@ class Element {
     addEventListener(name, listener) { this.listeners[name] = listener; }
 }
 
+const makeVideo = () => ({
+    paused: false,
+    pause() { this.paused = true; },
+    async play() { this.paused = false; },
+});
+
 /** Runs the script in a fresh page-like world, with its own JSON, Response and address. */
 function page(path = "/") {
     class Response {
@@ -63,7 +69,7 @@ function page(path = "/") {
         async json() { return JSON.parse(this.text); }
     }
     const root = new Element();
-    const video = { paused: false, pause() { this.paused = true; } };
+    const video = makeVideo();
     const location = { pathname: path };
     const pageListeners = {};
     const context = vm.createContext({
@@ -91,7 +97,7 @@ function page(path = "/") {
         video,
         pageListeners,
         go: url => context.history.pushState(null, "", url),
-        blockScreen: () => root.children.find(child => child.id === "antidote-block"),
+        screen: () => root.children.find(child => child.id === "antidote-screen"),
     });
 }
 
@@ -128,7 +134,7 @@ test("keeps posts in Explore and drops reels", async () => {
     assert.equal(data.more_available, true);
 });
 
-test("blocks reels that are opened, and nothing else", () => {
+test("asks about reels that are opened, and nothing else", () => {
     const tab = page();
     vm.runInContext("JSON", tab).parse(JSON.stringify(reel("reelcode")));
     const paths = [
@@ -137,7 +143,7 @@ test("blocks reels that are opened, and nothing else", () => {
     ];
     const blocked = paths.filter(path => {
         tab.go(path);
-        return tab.blockScreen() !== undefined;
+        return tab.screen() !== undefined;
     });
 
     assert.deepEqual(blocked, [
@@ -145,29 +151,62 @@ test("blocks reels that are opened, and nothing else", () => {
     ]);
 });
 
-test("blocks a reel that turns out to be one only once its data arrives", () => {
+test("asks about a reel that turns out to be one only once its data arrives", () => {
     const tab = page("/p/reelcode/");
-    assert.equal(tab.blockScreen(), undefined);
+    assert.equal(tab.screen(), undefined);
     vm.runInContext("JSON", tab).parse(JSON.stringify(reel("reelcode")));
-    assert.notEqual(tab.blockScreen(), undefined);
+    assert.notEqual(tab.screen(), undefined);
 });
 
-test("stops videos under the block screen only", () => {
+test("stops videos under the screen only", () => {
     const tab = page("/reel/abc/");
     assert.equal(tab.video.paused, true);
 
-    const later = { paused: false, pause() { this.paused = true; } };
+    const later = makeVideo();
     tab.pageListeners.play({ target: later });
     assert.equal(later.paused, true);
 
     tab.go("/");
-    const story = { paused: false, pause() { this.paused = true; } };
+    const story = makeVideo();
     tab.pageListeners.play({ target: story });
     assert.equal(story.paused, false);
 });
 
-test("the button goes back", () => {
+/** Presses the button with this label, and returns false when there is none. */
+function press(tab, label) {
+    const button = tab.screen().children.find(child => child.textContent === label);
+    button?.listeners.click();
+    return button !== undefined;
+}
+
+test("going back leaves the reel stopped", () => {
     const tab = page("/reel/abc/");
-    tab.blockScreen().children.at(-1).listeners.click();
+    assert.ok(press(tab, "Go back"));
     assert.equal(tab.history.wentBack, true);
+    assert.equal(tab.video.paused, true);
+});
+
+test("watching plays that reel only", () => {
+    const tab = page("/reels/abc/");
+    assert.ok(press(tab, "Watch this reel"));
+    assert.equal(tab.screen(), undefined);
+    assert.equal(tab.video.paused, false);
+
+    // The same reel under its other address.
+    tab.go("/someone/reel/abc/");
+    assert.equal(tab.screen(), undefined);
+
+    tab.go("/reels/next/");
+    assert.notEqual(tab.screen(), undefined);
+    assert.equal(tab.video.paused, true);
+
+    tab.go("/reels/abc/");
+    assert.notEqual(tab.screen(), undefined);
+});
+
+test("the Reels tab itself can't be watched, but the reel it leads to can", () => {
+    const tab = page("/reels/");
+    assert.equal(press(tab, "Watch this reel"), false);
+    tab.go("/reels/abc/");
+    assert.equal(press(tab, "Watch this reel"), true);
 });

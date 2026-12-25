@@ -2,7 +2,8 @@
  Keeps reels out of Instagram, in two steps:
 
  1. Reels are taken out of the home feed and Explore before Instagram draws them.
- 2. If a reel is opened anyway, a screen covers it, stops it playing and offers a way back.
+ 2. If a reel is opened anyway, a screen covers it, stops it playing and asks whether to
+    watch that one reel or go back.
 
  The feed is a virtual list: Instagram measures every post to work out what to
  draw next. Hiding a post afterwards leaves a gap or stops the feed loading, so
@@ -97,57 +98,97 @@
         return filtered(await json.call(this));
     };
 
-    // MARK: Blocking a reel that is opened
+    // MARK: Asking before a reel is watched
 
-    function isReelOpen() {
+    // The code of the reel the page is showing, "" for the Reels tab itself, or null.
+    function openReel() {
         const path = location.pathname;
         // /reel/<code>/, /reels/, /reels/<code>/ and /<account>/reel/<code>/.
         // Not /<account>/reels/, which is a tab on a profile.
-        if (/^\/reels?(\/|$)/.test(path) || /^\/[^/]+\/reel\/[^/]/.test(path)) return true;
+        const reel = path.match(/^\/reels?(?:\/([^/]*)|$)/) ?? path.match(/^\/[^/]+\/reel\/([^/]+)/);
+        if (reel) return reel[1] ?? "";
 
         const post = path.match(/^\/(?:[^/]+\/)?p\/([^/]+)/);
-        return post !== null && reelCodes.has(post[1]);
+        return post && reelCodes.has(post[1]) ? post[1] : null;
     }
 
-    let blockScreen = null;
+    let screen = null;
+    let coveredReel = null;
+    // The one reel that may play. Moving on to any other page asks again.
+    let allowedReel = null;
+    let stoppedVideo = null;
 
     function update() {
-        document.documentElement.toggleAttribute(
-            "data-antidote-explore",
-            /^\/explore\/?$/.test(location.pathname)
-        );
+        const path = location.pathname;
+        const page = path === "/" ? "feed" : /^\/explore\/?$/.test(path) ? "explore" : "other";
+        document.documentElement.setAttribute("data-antidote-page", page);
 
-        if (!isReelOpen()) {
-            blockScreen?.remove();
-            blockScreen = null;
+        const reel = openReel();
+        if (reel !== allowedReel) allowedReel = null;
+        if (reel === null || reel === allowedReel) {
+            uncover();
             return;
         }
-        document.querySelectorAll("video").forEach(video => video.pause());
-        if (blockScreen) return;
+        document.querySelectorAll("video").forEach(stop);
+        if (screen && reel === coveredReel) return;
+        uncover();
+        cover(reel);
+    }
 
-        blockScreen = document.createElement("div");
-        blockScreen.id = "antidote-block";
-        blockScreen.setAttribute("role", "dialog");
-        blockScreen.setAttribute("aria-label", "Reel blocked");
+    function stop(video) {
+        if (video.paused) return;
+        video.pause();
+        stoppedVideo = video;
+    }
+
+    function uncover() {
+        screen?.remove();
+        screen = null;
+        coveredReel = null;
+    }
+
+    function cover(reel) {
+        coveredReel = reel;
+        screen = document.createElement("div");
+        screen.id = "antidote-screen";
+        screen.setAttribute("role", "dialog");
+        screen.setAttribute("aria-label", "This is a reel");
 
         const title = document.createElement("h1");
-        title.textContent = "Reel blocked";
+        title.textContent = "This is a reel";
         const message = document.createElement("p");
-        message.textContent = "Antidote keeps short videos out of Instagram.";
-        const button = document.createElement("button");
-        button.textContent = "Go back";
-        button.addEventListener("click", () => {
-            if (history.length > 1) history.back();
-            else location.replace("/");
-        });
-        blockScreen.append(title, message, button);
+        message.textContent = reel ? "Watch just this one, or go back?" : "Antidote keeps the Reels tab closed.";
+        screen.append(title, message, button("Go back", goBack));
+        if (reel) screen.append(button("Watch this reel", () => watch(reel)));
+
         // Outside <body>, which Instagram redraws.
-        document.documentElement.append(blockScreen);
+        document.documentElement.append(screen);
+    }
+
+    function button(label, action) {
+        const element = document.createElement("button");
+        element.textContent = label;
+        element.addEventListener("click", action);
+        return element;
+    }
+
+    function goBack() {
+        stoppedVideo = null;
+        if (history.length > 1) history.back();
+        else location.replace("/");
+    }
+
+    function watch(reel) {
+        allowedReel = reel;
+        uncover();
+        // If the browser refuses, Instagram's own play button is there.
+        stoppedVideo?.play().catch(() => {});
+        stoppedVideo = null;
     }
 
     // Instagram starts videos itself, often after the page has changed.
     document.addEventListener("play", event => {
-        if (blockScreen) event.target.pause();
+        if (screen) stop(event.target);
     }, true);
 
     // Instagram changes pages without loading a new one, so follow the address.
