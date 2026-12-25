@@ -26,51 +26,77 @@ html[data-antidote-page="explore"] main a[href*="/reel/"] {
     visibility: hidden !important;
 }
 
-/* The screen that covers a reel when one is opened. */
+/*
+ The screen that covers a reel when one is opened. instagram.js places it over
+ the video, and until there is one it waits in the middle, in the shape of a reel.
+*/
 #antidote-screen {
+    --emerald: #002e23;
+    --beige: #fdfbd4;
+    --brown: #2e1a0e;
+
     position: fixed;
-    inset: 0;
+    box-sizing: border-box;
+    left: 50%;
+    top: 50%;
+    width: min(400px, 90vw);
+    height: min(710px, 90vh);
+    translate: -50% -50%;
+    overflow: hidden;
     z-index: 2147483647;
     display: flex;
     flex-direction: column;
     align-items: center;
-    justify-content: center;
+    justify-content: safe center;
     gap: 12px;
     padding: 24px;
     text-align: center;
-    font: 17px/1.4 system-ui, sans-serif;
-    color: CanvasText;
-    background: Canvas;
-    color-scheme: light dark;
+    font: 600 17px/1.4 "Antidote Fredoka", system-ui, sans-serif;
+    /* Brown can't be read on this green, so it is kept for the buttons. */
+    color: var(--beige);
+    background: var(--emerald);
     touch-action: none;
 }
 
-#antidote-screen :is(h1, p) {
-    margin: 0;
+#antidote-screen[data-over-video] {
+    translate: none;
+}
+
+/* The same picture as logo.svg. */
+#antidote-screen::before {
+    content: "";
+    flex: none;
+    width: 96px;
+    height: 96px;
+    margin-bottom: 8px;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Crect x='4' y='4' width='120' height='120' rx='28' fill='%23fdfbd4'/%3E%3Cpath d='M64 98C64 82 65 72 64 56' fill='none' stroke='%234a2c17' stroke-width='7' stroke-linecap='round'/%3E%3Cpath d='M64 62C62 38 44 25 20 27C22 50 38 64 64 62Z' fill='%2353b86f'/%3E%3Cpath d='M64 76C64 56 80 43 108 45C106 66 90 79 64 76Z' fill='%2353b86f'/%3E%3Cpath d='M34 106C40 93 88 93 94 106Z' fill='%234a2c17'/%3E%3C/svg%3E") center / contain no-repeat;
 }
 
 #antidote-screen h1 {
-    font-size: 22px;
-    font-weight: 600;
+    margin: 0 0 12px;
+    font: inherit;
+    font-size: 30px;
+    color: inherit;
 }
 
 #antidote-screen button {
-    margin-top: 12px;
-    padding: 12px 28px;
+    flex: none;
+    width: 200px;
+    max-width: 100%;
+    padding: 12px;
     border: 0;
     border-radius: 12px;
     font: inherit;
-    font-weight: 600;
-    color: Canvas;
-    background: CanvasText;
+    color: var(--brown);
+    background: var(--beige);
     cursor: pointer;
 }
 
-/* "Watch this reel" is the quieter choice. */
-#antidote-screen button + button {
-    margin-top: 0;
-    font-weight: 400;
-    color: CanvasText;
-    background: transparent;
-    text-decoration: underline;
+#antidote-screen button:hover {
+    background: #fff;
+}
+
+#antidote-screen button:focus-visible {
+    outline: 3px solid var(--beige);
+    outline-offset: 2px;
 }
