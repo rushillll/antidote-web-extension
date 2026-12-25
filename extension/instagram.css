@@ -51,7 +51,13 @@ html[data-antidote-page="explore"] main a[href*="/reel/"] {
     gap: 12px;
     padding: 24px;
     text-align: center;
-    font: 17px/1.4 system-ui, sans-serif;
+    /*
+     Kruisel is used only where it is installed. Its free version is for personal use,
+     so the file must not be added to this public repository or to the extension.
+    */
+    font: 17px/1.4 Kruisel, "Kruisel Demo", "Kruisel Regular", system-ui, sans-serif;
+    /* Kruisel has one weight, so stop the browser from faking a bold one. */
+    font-synthesis: none;
     /* Brown can't be read on this green, so it is kept for the buttons. */
     color: var(--beige);
     background: var(--emerald);
