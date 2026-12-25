@@ -2,7 +2,7 @@
 
 Instagram without short-form content.
 
-Antidote is being built in small pieces, first as a Firefox extension for laptops. So far it adds a button that opens Instagram, and hides the Reels tab.
+Antidote is a Firefox extension, built in small pieces. So far it adds a button that opens Instagram, and hides the Reels tab.
 
 ## Run it in Firefox
 
@@ -23,14 +23,3 @@ Run this in Terminal, then press **Reload** next to Antidote on the same Firefox
 ```
 
 It gets the latest merged version. To try a piece that isn't merged yet, add its branch name at the end.
-
-## iPhone app
-
-The iPhone app is on hold. It opens Instagram and Facebook, hides Instagram's Reels tab, removes reels from the feed and Explore, and blocks any reel that is opened.
-
-You need a Mac with Xcode 16 or later, and iOS 17 or later on the iPhone.
-
-1. Open `Antidote.xcodeproj` in Xcode.
-2. Pick an iPhone simulator at the top of the window and press Run (⌘R).
-
-To run it on your own iPhone, connect the phone, select the Antidote target, open **Signing & Capabilities** and choose your Apple Account as the team. Then pick your phone at the top and press Run.

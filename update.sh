@@ -10,8 +10,6 @@ set -euo pipefail
 main() {
     cd "$(dirname "$0")"
     local branch="${1:-main}"
-    local project=Antidote.xcodeproj/project.pbxproj
-    local signing=Config/Local.xcconfig
 
     git fetch --quiet --prune origin
     git rev-parse --quiet --verify "origin/$branch" > /dev/null || {
@@ -19,18 +17,8 @@ main() {
         exit 1
     }
 
-    # Xcode saves the signing team in the project file. Keep it in a file that updates don't touch.
-    local team
-    team=$(grep -m1 -oE 'DEVELOPMENT_TEAM = [A-Z0-9]{10}' "$project" || true)
-    if [ -n "$team" ]; then
-        mkdir -p Config
-        echo "$team" > "$signing"
-    fi
-
     if [ -n "$(git status --porcelain)" ]; then
-        # Versions before this script do not ignore the signing file, so leave it out by name.
         git add --all
-        git reset --quiet -- "$signing"
         git stash push --quiet --message "Before updating to $branch"
         echo "Your local changes were set aside. See them with: git stash show -p"
     fi
