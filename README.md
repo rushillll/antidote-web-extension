@@ -2,7 +2,7 @@
 
 Instagram without short-form content.
 
-Antidote is a Firefox extension, built in small pieces. So far it adds a button that opens Instagram, and hides the Reels tab.
+Antidote is a Firefox extension, built in small pieces. So far it adds a button that opens Instagram, hides the Reels tab and removes reels from the feed.
 
 ## Run it in Firefox
 
