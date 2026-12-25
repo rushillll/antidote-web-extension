@@ -20,3 +20,48 @@ a:is([href="/reels/"], [href="/reels"]),
 main article:has(a[href*="/reel/"]) {
     visibility: hidden !important;
 }
+
+/* Reels in the Explore grid that instagram.js did not catch. */
+html[data-antidote-explore] main a[href*="/reel/"] {
+    visibility: hidden !important;
+}
+
+/* The screen that covers a reel when one is opened. */
+#antidote-block {
+    position: fixed;
+    inset: 0;
+    z-index: 2147483647;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    padding: 24px;
+    text-align: center;
+    font: 17px/1.4 system-ui, sans-serif;
+    color: CanvasText;
+    background: Canvas;
+    color-scheme: light dark;
+    touch-action: none;
+}
+
+#antidote-block :is(h1, p) {
+    margin: 0;
+}
+
+#antidote-block h1 {
+    font-size: 22px;
+    font-weight: 600;
+}
+
+#antidote-block button {
+    margin-top: 12px;
+    padding: 12px 28px;
+    border: 0;
+    border-radius: 12px;
+    font: inherit;
+    font-weight: 600;
+    color: Canvas;
+    background: CanvasText;
+    cursor: pointer;
+}
