@@ -14,6 +14,15 @@ You need Firefox 128 or later.
 
 Firefox removes temporary add-ons when it closes, so repeat these steps after a restart.
 
+## Install it permanently
+
+Firefox only keeps extensions that Mozilla has signed. Signing is free and doesn't list Antidote publicly.
+
+1. Raise `version` in `extension/manifest.json` and commit it. Mozilla refuses a version it has already seen.
+2. Package the extension: `git archive --format=zip --output=antidote.zip HEAD:extension`
+3. Upload `antidote.zip` at https://addons.mozilla.org/developers/, choosing **On your own**.
+4. When Mozilla emails you, download the signed file. In Firefox's **Add-ons and themes** page, press the cog and choose **Install Add-on From File…**
+
 ## Update it
 
 Run this in Terminal, then press **Reload** next to Antidote on the same Firefox page:
