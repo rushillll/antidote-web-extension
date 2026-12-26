@@ -1,19 +1,16 @@
 {
   "manifest_version": 3,
   "name": "Antidote",
-  "version": "0.7",
+  "version": "0.8",
   "description": "Instagram without reels.",
   "icons": {
     "128": "icon.png"
   },
   "action": {
-    "default_title": "Open Instagram with Antidote",
+    "default_title": "Antidote",
     "default_icon": "icon.png",
+    "default_popup": "popup.html",
     "default_area": "navbar"
-  },
-  "background": {
-    "scripts": ["background.js"],
-    "service_worker": "background.js"
   },
   "content_scripts": [
     {
@@ -26,6 +23,11 @@
       "js": ["font.js", "instagram.js"],
       "run_at": "document_start",
       "world": "MAIN"
+    },
+    {
+      "matches": ["https://www.facebook.com/*"],
+      "css": ["facebook.css"],
+      "run_at": "document_start"
     }
   ],
   "browser_specific_settings": {
