@@ -56,6 +56,7 @@ class Element {
     removeAttribute(name) { delete this.attributes[name]; }
     getBoundingClientRect() { return this.rect; }
     addEventListener(name, listener) { this.listeners[name] = listener; }
+    animate() {}
 }
 
 const rect = (left, top, width, height) => ({ left, top, width, height, right: left + width, bottom: top + height });
@@ -208,9 +209,11 @@ test("stops videos under the screen only", () => {
     assert.equal(story.paused, false);
 });
 
+const labelOf = child => child.textContent || child.children[0]?.textContent;
+
 /** Presses the button with this label, and returns false when there is none to press. */
 function press(tab, label) {
-    const button = tab.screen().children.find(child => child.textContent === label);
+    const button = tab.screen().children.find(child => labelOf(child) === label);
     if (!button || button.disabled) return false;
     button.listeners.click();
     return true;
@@ -293,7 +296,7 @@ test("waits for the video before showing the screen", () => {
 
 test("a reel can be watched only after a wait, which starts again for the next one", () => {
     const tab = page("/reels/abc/");
-    const labels = () => tab.screen().children.map(child => child.textContent);
+    const labels = () => tab.screen().children.map(labelOf);
     assert.deepEqual(labels(), ["Misclick?", "Go back", "Watch in 5"]);
     assert.equal(press(tab, "Watch in 5"), false);
 
@@ -313,5 +316,5 @@ test("the wait starts when the screen can be seen", () => {
     tab.wait(5);
     tab.videos.push(video);
     tab.nextFrame();
-    assert.equal(tab.screen().children.at(-1).textContent, "Watch in 5");
+    assert.equal(labelOf(tab.screen().children.at(-1)), "Watch in 5");
 });

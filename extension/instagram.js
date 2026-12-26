@@ -167,8 +167,18 @@
         screen.append(title, button("Go back", goBack));
         if (reel) {
             const watchButton = button("", () => watch(reel));
-            lock(watchButton, secondsToWait);
-            startWait = () => countDown(watchButton, secondsToWait);
+            const label = document.createElement("span");
+            // Lies over the button while it is locked, and empties from right to left.
+            const filter = document.createElement("div");
+            watchButton.append(label, filter);
+            lock(watchButton, label, secondsToWait);
+            startWait = () => {
+                countDown(watchButton, label, secondsToWait);
+                filter.animate(
+                    { transform: ["scaleX(1)", "scaleX(0)"] },
+                    { duration: secondsToWait * 1000, fill: "forwards" },
+                );
+            };
             screen.append(watchButton);
         }
 
@@ -270,14 +280,14 @@
         return element;
     }
 
-    function lock(element, seconds) {
+    function lock(element, label, seconds) {
         element.disabled = seconds > 0;
-        element.textContent = seconds > 0 ? `Watch in ${seconds}` : "Watch this reel";
+        label.textContent = seconds > 0 ? `Watch in ${seconds}` : "Watch this reel";
     }
 
-    function countDown(element, seconds) {
-        lock(element, seconds);
-        if (seconds > 0) setTimeout(() => countDown(element, seconds - 1), 1000);
+    function countDown(element, label, seconds) {
+        lock(element, label, seconds);
+        if (seconds > 0) setTimeout(() => countDown(element, label, seconds - 1), 1000);
     }
 
     function goBack() {
