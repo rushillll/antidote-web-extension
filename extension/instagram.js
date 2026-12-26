@@ -1,7 +1,8 @@
 /*
- Keeps reels out of Instagram, in two steps:
+ Keeps reels out of Instagram, and suggestions out of its home feed, in two steps:
 
- 1. Reels are taken out of the home feed and Explore before Instagram draws them.
+ 1. Reels are taken out of the home feed and Explore before Instagram draws them. So
+    is anything in the home feed from accounts you don't follow, except ads.
  2. If a reel is opened anyway, a screen covers it, stops it playing and asks whether to
     watch that one reel or go back.
 
@@ -84,6 +85,49 @@
         });
     }
 
+    // MARK: Removing suggestions from the home feed
+
+    // The post in a feed entry, unless it is an ad.
+    function postIn(entry) {
+        const post = entry?.media ?? entry?.media_or_ad;
+        return entry?.ad || post?.ad_id || post?.injected ? null : post;
+    }
+
+    // Instagram leaves the friendship out for some posts, such as your own, so only a
+    // clear "not following" counts. A shared post stays if you follow any of its authors.
+    function isFromStranger(post) {
+        const authors = [post?.user ?? post?.owner, ...(post?.coauthor_producers ?? [])];
+        return authors[0]?.friendship_status?.following === false
+            && !authors.some(author => author?.friendship_status?.following);
+    }
+
+    // Suggested posts are under "explore_story". The "..._netego" keys are rows of
+    // suggestions, such as stories.
+    const isSuggestion = entry =>
+        isFromStranger(postIn(entry)) || Object.entries(entry ?? {}).some(([key, value]) =>
+            value && (["explore_story", "suggested_users"].includes(key) || key.endsWith("_netego"))
+        );
+
+    // Batches of the feed that held suggestions and nothing from people you follow.
+    // Suggestions never run out, so after a few of these the feed ends. One isn't
+    // enough, because more posts from people you follow can come after it.
+    const batchesToEnd = 3;
+    let suggestedBatches = new Set();
+
+    function isFeedOver(entries, cursor) {
+        if (entries.some(entry => postIn(entry) && !isSuggestion(entry))) {
+            suggestedBatches = new Set();
+        } else if (entries.some(isSuggestion)) {
+            suggestedBatches.add(cursor);
+        }
+        return suggestedBatches.size >= batchesToEnd;
+    }
+
+    // Reels go first, so that suggested ones are counted as hidden too.
+    const calmed = (entries, entryIn) =>
+        withoutReels(entries, entry => isReelEntry(entryIn(entry)))
+            .filter(entry => !isSuggestion(entryIn(entry)));
+
     function postsIn(layout) {
         if (layout === null || typeof layout !== "object") return [];
         return layout.media ? [layout] : Object.values(layout).flatMap(postsIn);
@@ -97,9 +141,14 @@
         for (const [key, value] of Object.entries(data)) {
             filter(value);
             if (key.includes("feed__timeline") && Array.isArray(value?.edges)) {
-                value.edges = withoutReels(value.edges, edge => isReelEntry(edge?.node));
+                const { edges, page_info: pageInfo } = value;
+                if (isFeedOver(edges.map(edge => edge?.node), pageInfo?.end_cursor) && pageInfo) {
+                    pageInfo.has_next_page = false;
+                }
+                value.edges = calmed(edges, edge => edge?.node);
             } else if (key === "feed_items" && Array.isArray(value)) {
-                data[key] = withoutReels(value, isReelEntry);
+                if (isFeedOver(value, data.next_max_id)) data.more_available = false;
+                data[key] = calmed(value, entry => entry);
             } else if (key === "sectional_items" && Array.isArray(value)) {
                 data[key] = withoutReelSections(value);
             }
@@ -123,7 +172,7 @@
     JSON.parse = function (text, ...rest) {
         const data = parse.call(this, text, ...rest);
         // Most of what Instagram parses is unrelated, so skip the search unless it can matter.
-        return typeof text === "string" && text.includes('"clips') ? filtered(data) : data;
+        return typeof text === "string" && /"clips|feed__timeline|"feed_items"/.test(text) ? filtered(data) : data;
     };
 
     const json = Response.prototype.json;

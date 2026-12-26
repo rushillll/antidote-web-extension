@@ -152,14 +152,79 @@ const ids = data => Array.from(connection(data).edges, edge => edge.node.id);
 
 test("removes reels from the feed that comes with the page", () => {
     const data = vm.runInContext("JSON", page()).parse(feed);
-    assert.deepEqual(ids(data), ["photo", "carousel", "suggested photo"]);
+    assert.deepEqual(ids(data), ["photo", "carousel"]);
 });
 
 test("removes reels from the feed loaded while scrolling, and keeps the marker for the next batch", async () => {
     const { Response } = page();
     const data = await new Response(feed).json();
-    assert.deepEqual(ids(data), ["photo", "carousel", "suggested photo"]);
+    assert.deepEqual(ids(data), ["photo", "carousel"]);
     assert.equal(connection(data).page_info.end_cursor, "next");
+});
+
+/** One batch of the feed, from entries that each have an id. */
+const batch = (cursor, ...nodes) => JSON.stringify({
+    data: {
+        xdt_api__v1__feed__timeline__connection: {
+            edges: nodes.map(node => ({ node })),
+            page_info: { end_cursor: cursor, has_next_page: true },
+        },
+    },
+});
+const by = (following, more) => ({ product_type: "feed", user: { friendship_status: { following } }, ...more });
+const suggested = { id: "suggested", explore_story: { media: by(false) } };
+const followed = { id: "followed", media: by(true) };
+
+test("keeps only posts from people you follow in the feed, and ads", () => {
+    const data = vm.runInContext("JSON", page()).parse(batch(
+        "next",
+        followed,
+        { id: "stranger", media: by(false) },
+        { id: "your own", media: { product_type: "feed", user: {} } },
+        { id: "shared with someone you follow", media: by(false, { coauthor_producers: [{ friendship_status: { following: true } }] }) },
+        suggested,
+        { id: "accounts to follow", suggested_users: { suggestions: [] } },
+        { id: "suggested stories", stories_netego: {} },
+        { id: "ad", ad: { items: [] } },
+        { id: "caught up", end_of_feed_demarcator: { title: "You're all caught up" } },
+    ));
+
+    assert.deepEqual(ids(data), ["followed", "your own", "shared with someone you follow", "ad", "caught up"]);
+});
+
+test("does not count suggested photos as hidden reels", () => {
+    const tab = page();
+    vm.runInContext("JSON", tab).parse(batch("next", suggested));
+    assert.equal(tab.count("hidden"), 0);
+});
+
+test("ends the feed after three batches with nothing from people you follow", () => {
+    const json = vm.runInContext("JSON", page());
+    const goesOn = (cursor, ...nodes) => connection(json.parse(batch(cursor, ...nodes))).page_info.has_next_page;
+
+    assert.equal(goesOn("1", suggested), true);
+    assert.equal(goesOn("2", suggested), true);
+    // Instagram can read the same batch twice.
+    assert.equal(goesOn("2", suggested), true);
+    // Even a reel shows that people you follow still have posts to come.
+    assert.equal(goesOn("3", suggested, { id: "reel", media: by(true, { product_type: "clips" }) }), true);
+    assert.equal(goesOn("4", suggested), true);
+    assert.equal(goesOn("5", suggested), true);
+    assert.equal(goesOn("6", suggested), false);
+});
+
+test("removes suggestions from the older kind of feed data", () => {
+    const data = vm.runInContext("JSON", page()).parse(JSON.stringify({
+        more_available: true,
+        feed_items: [
+            { media_or_ad: by(true, { code: "followed" }) },
+            { media_or_ad: by(false, { code: "stranger" }) },
+            { media_or_ad: by(false, { code: "ad", ad_id: "1" }) },
+        ],
+    }));
+
+    assert.deepEqual(Array.from(data.feed_items, item => item.media_or_ad.code), ["followed", "ad"]);
+    assert.equal(data.more_available, true);
 });
 
 test("leaves reels outside the feed data alone", () => {

@@ -4,8 +4,7 @@ Instagram and Facebook without short-form content.
 
 Antidote is a Firefox extension, built in small pieces.
 
-- **Instagram:** hides the Reels tab, removes reels from the feed and Explore, and covers any reel that is opened. You can go back, or wait five seconds and watch that one. The toolbar menu shows how many reels were hidden, skipped and watched. Those numbers never leave your browser.
-
+- **Instagram:** hides the Reels tab, removes reels from the feed and Explore, removes suggested posts and accounts from the home page, and covers any reel that is opened. You can go back, or wait five seconds and watch that one. The toolbar menu shows how many reels were hidden, skipped and watched. Those numbers never leave your browser.
 - **Facebook:** hides the Reels tab, and removes reels from the feed. Facebook posts nearly every video as a reel, so posts with a video go too. The screen for opened reels is still to come.
 
 ## Run it in Firefox
