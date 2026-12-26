@@ -121,6 +121,8 @@
     // Starts the wait, once the screen can be seen.
     let startWait = null;
     let coveredReel = null;
+    // Whether leaving the covered reel has been counted.
+    let isCounted = false;
     // The one reel that may play. Moving on to any other page asks again.
     let allowedReel = null;
     let stoppedVideo = null;
@@ -133,11 +135,13 @@
         const reel = openReel();
         if (reel !== allowedReel) allowedReel = null;
         if (reel === null || reel === allowedReel) {
+            countSkip();
             uncover();
             return;
         }
         document.querySelectorAll("video").forEach(stop);
         if (screen && reel === coveredReel) return;
+        countSkip();
         uncover();
         cover(reel);
     }
@@ -155,8 +159,17 @@
         coveredReel = null;
     }
 
+    // Tells counter.js about a reel that is left without watching, by any way out.
+    // The Reels tab has no reel of its own, and a screen still waiting for its video was never seen.
+    function countSkip() {
+        if (!coveredReel || startWait || isCounted) return;
+        isCounted = true;
+        document.dispatchEvent(new CustomEvent("antidote-skip"));
+    }
+
     function cover(reel) {
         coveredReel = reel;
+        isCounted = false;
         screen = document.createElement("div");
         screen.id = "antidote-screen";
         screen.setAttribute("role", "group");
@@ -278,6 +291,7 @@
     }
 
     function goBack() {
+        countSkip();
         stoppedVideo = null;
         if (history.length > 1) history.back();
         else location.replace("/");

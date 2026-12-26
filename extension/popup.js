@@ -5,3 +5,9 @@ for (const button of document.querySelectorAll("button")) {
         window.close();
     });
 }
+
+Skips.load().then(skips => {
+    const count = Skips.lastWeek(skips);
+    document.getElementById("count").textContent = count;
+    document.getElementById("unit").textContent = count === 1 ? "reel" : "reels";
+});
