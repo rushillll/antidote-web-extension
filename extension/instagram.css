@@ -21,6 +21,11 @@ html[data-antidote-page="feed"] main article:has(a[href*="/reel/"]) {
     visibility: hidden !important;
 }
 
+/* The "Suggested for you" accounts beside the feed, found by their "See all" link. */
+html[data-antidote-page="feed"] div:has(> div:first-child > a[href^="/explore/people/"]) {
+    display: none !important;
+}
+
 /* Reels in the Explore grid that instagram.js did not catch. */
 html[data-antidote-page="explore"] main a[href*="/reel/"] {
     visibility: hidden !important;
