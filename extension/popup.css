@@ -1,0 +1,42 @@
+/* The menu under the toolbar button, in the colours of the reel screen. */
+body {
+    --emerald: #002e23;
+    --beige: #fdfbd4;
+    --brown: #2e1a0e;
+
+    box-sizing: border-box;
+    width: 220px;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    padding: 20px;
+    font: 600 17px/1.4 "Antidote Fredoka", system-ui, sans-serif;
+    background: var(--emerald);
+}
+
+img {
+    width: 64px;
+    height: 64px;
+}
+
+button {
+    width: 100%;
+    padding: 12px;
+    border: 0;
+    border-radius: 12px;
+    font: inherit;
+    color: var(--brown);
+    background: var(--beige);
+    cursor: pointer;
+}
+
+button:hover {
+    background: #fff;
+}
+
+button:focus-visible {
+    outline: 3px solid var(--beige);
+    outline-offset: 2px;
+}
