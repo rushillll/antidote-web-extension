@@ -56,6 +56,7 @@ class Element {
     removeAttribute(name) { delete this.attributes[name]; }
     getBoundingClientRect() { return this.rect; }
     addEventListener(name, listener) { this.listeners[name] = listener; }
+    animate() {}
 }
 
 const rect = (left, top, width, height) => ({ left, top, width, height, right: left + width, bottom: top + height });
@@ -94,6 +95,7 @@ function page(path = "/") {
     const post = makePost(video);
     const videos = [video];
     const frames = [];
+    let timers = [];
     const location = { pathname: path };
     const pageListeners = {};
     const context = vm.createContext({
@@ -116,6 +118,7 @@ function page(path = "/") {
         },
         addEventListener() {},
         requestAnimationFrame: callback => { frames.push(callback); },
+        setTimeout: (callback, delay) => { timers.push({ callback, delay }); },
         getComputedStyle: element => ({ position: "static", borderRadius: "0px", overflowX: "visible", ...element.style }),
         innerWidth: 1280,
         innerHeight: 800,
@@ -127,6 +130,13 @@ function page(path = "/") {
         videos,
         post,
         pageListeners,
+        /** Lets this many seconds go by. */
+        wait(seconds) {
+            timers.forEach(timer => { timer.delay -= seconds * 1000; });
+            const due = timers.filter(timer => timer.delay <= 0);
+            timers = timers.filter(timer => timer.delay > 0);
+            due.forEach(timer => timer.callback());
+        },
         nextFrame: () => frames.splice(0).forEach(callback => callback()),
         go: url => context.history.pushState(null, "", url),
         screen: () => videos.map(boxOf).flatMap(box => box.children).find(child => child.id === "antidote-screen"),
@@ -204,11 +214,12 @@ test("stops videos under the screen only", () => {
     assert.equal(story.paused, false);
 });
 
-/** Presses the button with this label, and returns false when there is none. */
+/** Presses the button with this label, and returns false when there is none to press. */
 function press(tab, label) {
     const button = tab.screen().children.find(child => child.textContent === label);
-    button?.listeners.click();
-    return button !== undefined;
+    if (!button || button.disabled) return false;
+    button.listeners.click();
+    return true;
 }
 
 test("going back leaves the reel stopped", () => {
@@ -220,6 +231,7 @@ test("going back leaves the reel stopped", () => {
 
 test("watching plays that reel only", () => {
     const tab = page("/reels/abc/");
+    tab.wait(5);
     assert.ok(press(tab, "Watch this reel"));
     assert.equal(tab.screen(), undefined);
     assert.equal(tab.video.paused, false);
@@ -238,8 +250,10 @@ test("watching plays that reel only", () => {
 
 test("the Reels tab itself can't be watched, but the reel it leads to can", () => {
     const tab = page("/reels/");
+    tab.wait(5);
     assert.equal(press(tab, "Watch this reel"), false);
     tab.go("/reels/abc/");
+    tab.wait(5);
     assert.equal(press(tab, "Watch this reel"), true);
 });
 
@@ -281,4 +295,29 @@ test("waits for the video before showing the screen", () => {
     tab.videos.push(video);
     tab.nextFrame();
     assert.notEqual(tab.screen(), undefined);
+});
+
+test("a reel can be watched only after a wait, which starts again for the next one", () => {
+    const tab = page("/reels/abc/");
+    assert.equal(press(tab, "Watch this reel"), false);
+    tab.wait(4);
+    assert.equal(press(tab, "Watch this reel"), false);
+
+    tab.go("/reels/next/");
+    tab.wait(4);
+    assert.equal(press(tab, "Watch this reel"), false);
+    tab.wait(1);
+    assert.ok(press(tab, "Watch this reel"));
+});
+
+test("the wait starts when the screen can be seen", () => {
+    const tab = page("/");
+    const [video] = tab.videos.splice(0);
+    tab.go("/reel/abc/");
+    tab.wait(5);
+    tab.videos.push(video);
+    tab.nextFrame();
+    assert.equal(press(tab, "Watch this reel"), false);
+    tab.wait(5);
+    assert.ok(press(tab, "Watch this reel"));
 });

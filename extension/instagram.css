@@ -93,6 +93,8 @@ html[data-antidote-page="explore"] main a[href*="/reel/"] {
 }
 
 #antidote-screen button {
+    position: relative;
+    overflow: hidden;
     flex: none;
     width: 200px;
     max-width: 100%;
@@ -100,12 +102,26 @@ html[data-antidote-page="explore"] main a[href*="/reel/"] {
     border: 0;
     border-radius: 12px;
     font: inherit;
+    font-weight: 400;
     color: var(--brown);
     background: var(--beige);
     cursor: pointer;
 }
 
-#antidote-screen button:hover {
+#antidote-screen button:disabled {
+    cursor: default;
+}
+
+/* The filter over the button while it is locked. */
+#antidote-screen button div {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: rgb(120 95 40 / 40%);
+    transform-origin: left;
+}
+
+#antidote-screen button:enabled:hover {
     background: #fff;
 }
 
