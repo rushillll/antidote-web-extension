@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Antidote",
-  "version": "0.8",
+  "version": "0.9",
   "description": "Instagram without reels.",
   "icons": {
     "128": "icon.png"
@@ -35,6 +35,12 @@
       "css": ["facebook.css"],
       "js": ["switches.js", "follow-switches.js"],
       "run_at": "document_start"
+    },
+    {
+      "matches": ["https://www.facebook.com/*"],
+      "js": ["facebook.js"],
+      "run_at": "document_start",
+      "world": "MAIN"
     }
   ],
   "browser_specific_settings": {

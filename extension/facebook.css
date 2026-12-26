@@ -14,3 +14,22 @@ html:not([data-antidote-off~="reels-tab"]) a:is([href*="/reel/?s=tab"], [href$="
 html:not([data-antidote-off~="reels-tab"]) li:has(a:is([href*="/reel/?s=tab"], [href$="/reel/"])):not(:has(a:not([href*="/reel/?s=tab"], [href$="/reel/"]))) {
     display: none !important;
 }
+
+/*
+ Reels in the home feed: posts that hold a video, and the row of suggested reels.
+
+ Facebook publishes every new video as a reel and often leaves the reel's address out
+ until the pointer is over it, so any post with a video player counts. A video in a
+ comment doesn't.
+
+ Each thing in the feed has its own data-virtualized box. Only what is inside is hidden,
+ because Facebook measures the box to decide when to load more. A box that holds other
+ boxes is part of the page's layout, not a post.
+*/
+html[data-antidote-page="feed"]:not([data-antidote-off~="feed-reels"]) div[data-virtualized]:not(:has([data-virtualized])):has(
+    [data-video-id]:not([role="article"][aria-label] *),
+    a[href*="/reel/"] video:not([role="article"][aria-label] *),
+    [role="gridcell"] a[href*="/reel/"]
+) > * {
+    display: none !important;
+}

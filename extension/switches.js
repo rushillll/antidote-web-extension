@@ -17,6 +17,7 @@ const Switches = {
         },
         facebook: {
             "reels-tab": "Hide Reels Tab",
+            "feed-reels": "Hide Reels in Feed",
         },
     },
 
