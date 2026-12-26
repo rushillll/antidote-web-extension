@@ -27,12 +27,13 @@
     },
     {
       "matches": ["https://www.instagram.com/*"],
-      "js": ["statistics.js", "counter.js"],
+      "js": ["switches.js", "follow-switches.js", "statistics.js", "counter.js"],
       "run_at": "document_start"
     },
     {
       "matches": ["https://www.facebook.com/*"],
       "css": ["facebook.css"],
+      "js": ["switches.js", "follow-switches.js"],
       "run_at": "document_start"
     },
     {

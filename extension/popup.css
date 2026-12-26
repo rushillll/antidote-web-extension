@@ -1,4 +1,7 @@
-/* The menu under the toolbar button, in the colours of the reel screen. */
+/*
+ The menu under the toolbar button, in the colours of the reel screen.
+ Firefox makes a menu taller than 600 pixels scroll, so keep it under that.
+*/
 @font-face {
     font-family: "Antidote Fredoka";
     font-weight: 600;
@@ -12,23 +15,24 @@ body {
     display: flex;
     flex-direction: column;
     align-items: center;
-    padding: 24px 32px;
+    padding: 16px 32px;
     font: 400 17px/1.4 "Antidote Urbanist", system-ui, sans-serif;
     color: #fdfbd4;
     background: #002e23;
 }
 
 img {
-    width: 64px;
-    height: 64px;
+    width: 52px;
+    height: 52px;
 }
 
 h1 {
-    margin: 12px 0 4px;
+    margin: 6px 0 0;
     font: 600 24px/1.4 "Antidote Fredoka", system-ui, sans-serif;
 }
 
-dl {
+dl,
+form {
     width: 100%;
     margin: 0;
 }
@@ -38,7 +42,7 @@ dl div {
     display: flex;
     justify-content: space-between;
     align-items: baseline;
-    padding: 12px 0;
+    padding: 7px 0;
     border-bottom: 1px solid rgb(253 251 212 / 20%);
 }
 
@@ -49,7 +53,86 @@ dd {
 }
 
 p {
-    margin: 12px 0 0;
+    margin: 8px 0 0;
     font-size: 14px;
     opacity: 0.75;
+}
+
+/* Chooses whose switches show. */
+nav {
+    display: flex;
+    box-sizing: border-box;
+    width: 100%;
+    margin: 14px 0 6px;
+    padding: 4px;
+    border-radius: 12px;
+    background: rgb(253 251 212 / 12%);
+}
+
+button {
+    flex: 1;
+    padding: 8px;
+    border: 0;
+    border-radius: 9px;
+    font: inherit;
+    color: inherit;
+    background: none;
+    cursor: pointer;
+}
+
+button[aria-pressed="true"] {
+    color: #2e1a0e;
+    background: #fdfbd4;
+}
+
+label {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding: 7px 0;
+    cursor: pointer;
+}
+
+label:has(:disabled) {
+    opacity: 0.5;
+    cursor: default;
+}
+
+/* A switch: a track with a knob, which moves to the right when it is on. */
+input {
+    appearance: none;
+    flex: none;
+    box-sizing: border-box;
+    width: 44px;
+    height: 26px;
+    margin: 0;
+    padding: 3px;
+    border-radius: 13px;
+    background: rgb(253 251 212 / 25%);
+    cursor: inherit;
+    transition: background 0.15s;
+}
+
+input::before {
+    content: "";
+    display: block;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: #fdfbd4;
+    transition: transform 0.15s;
+}
+
+input:checked {
+    background: #53b86f;
+}
+
+input:checked::before {
+    transform: translateX(18px);
+}
+
+:is(input, button):focus-visible {
+    outline: 2px solid #fdfbd4;
+    outline-offset: 2px;
 }
