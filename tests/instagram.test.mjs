@@ -95,7 +95,7 @@ function page(path = "/") {
     const post = makePost(video);
     const videos = [video];
     const frames = [];
-    const timers = [];
+    let timers = [];
     const location = { pathname: path };
     const pageListeners = {};
     const context = vm.createContext({
@@ -118,7 +118,7 @@ function page(path = "/") {
         },
         addEventListener() {},
         requestAnimationFrame: callback => { frames.push(callback); },
-        setTimeout: callback => { timers.push(callback); },
+        setTimeout: (callback, delay) => { timers.push({ callback, delay }); },
         getComputedStyle: element => ({ position: "static", borderRadius: "0px", overflowX: "visible", ...element.style }),
         innerWidth: 1280,
         innerHeight: 800,
@@ -131,7 +131,12 @@ function page(path = "/") {
         post,
         pageListeners,
         /** Lets this many seconds go by. */
-        wait: seconds => { for (; seconds > 0; seconds--) timers.splice(0).forEach(callback => callback()); },
+        wait(seconds) {
+            timers.forEach(timer => { timer.delay -= seconds * 1000; });
+            const due = timers.filter(timer => timer.delay <= 0);
+            timers = timers.filter(timer => timer.delay > 0);
+            due.forEach(timer => timer.callback());
+        },
         nextFrame: () => frames.splice(0).forEach(callback => callback()),
         go: url => context.history.pushState(null, "", url),
         screen: () => videos.map(boxOf).flatMap(box => box.children).find(child => child.id === "antidote-screen"),
@@ -209,11 +214,9 @@ test("stops videos under the screen only", () => {
     assert.equal(story.paused, false);
 });
 
-const labelOf = child => child.textContent || child.children[0]?.textContent;
-
 /** Presses the button with this label, and returns false when there is none to press. */
 function press(tab, label) {
-    const button = tab.screen().children.find(child => labelOf(child) === label);
+    const button = tab.screen().children.find(child => child.textContent === label);
     if (!button || button.disabled) return false;
     button.listeners.click();
     return true;
@@ -296,16 +299,14 @@ test("waits for the video before showing the screen", () => {
 
 test("a reel can be watched only after a wait, which starts again for the next one", () => {
     const tab = page("/reels/abc/");
-    const labels = () => tab.screen().children.map(labelOf);
-    assert.deepEqual(labels(), ["Misclick?", "Go back", "Watch in 5"]);
-    assert.equal(press(tab, "Watch in 5"), false);
-
+    assert.equal(press(tab, "Watch this reel"), false);
     tab.wait(4);
-    assert.deepEqual(labels(), ["Misclick?", "Go back", "Watch in 1"]);
+    assert.equal(press(tab, "Watch this reel"), false);
 
     tab.go("/reels/next/");
-    assert.deepEqual(labels(), ["Misclick?", "Go back", "Watch in 5"]);
-    tab.wait(5);
+    tab.wait(4);
+    assert.equal(press(tab, "Watch this reel"), false);
+    tab.wait(1);
     assert.ok(press(tab, "Watch this reel"));
 });
 
@@ -316,5 +317,7 @@ test("the wait starts when the screen can be seen", () => {
     tab.wait(5);
     tab.videos.push(video);
     tab.nextFrame();
-    assert.equal(labelOf(tab.screen().children.at(-1)), "Watch in 5");
+    assert.equal(press(tab, "Watch this reel"), false);
+    tab.wait(5);
+    assert.ok(press(tab, "Watch this reel"));
 });
