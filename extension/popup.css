@@ -1,4 +1,10 @@
 /* The menu under the toolbar button, in the colours of the reel screen. */
+@font-face {
+    font-family: "Antidote Fredoka";
+    font-weight: 600;
+    src: url("fredoka.woff2");
+}
+
 body {
     box-sizing: border-box;
     width: 360px;
@@ -7,7 +13,7 @@ body {
     flex-direction: column;
     align-items: center;
     padding: 24px 32px;
-    font: 400 16px/1.4 "Antidote Fredoka", system-ui, sans-serif;
+    font: 400 15px/1.4 "Antidote Merriweather", Georgia, serif;
     color: #fdfbd4;
     background: #002e23;
 }
@@ -19,8 +25,7 @@ img {
 
 h1 {
     margin: 12px 0 4px;
-    font-size: 22px;
-    font-weight: 600;
+    font: 600 24px/1.4 "Antidote Fredoka", system-ui, sans-serif;
 }
 
 dl {
@@ -39,12 +44,12 @@ dl div {
 
 dd {
     margin: 0;
-    font-size: 20px;
-    font-weight: 600;
+    font-size: 18px;
+    font-weight: 700;
 }
 
 p {
     margin: 12px 0 0;
-    font-size: 14px;
+    font-size: 13px;
     opacity: 0.75;
 }
