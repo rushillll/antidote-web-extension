@@ -28,7 +28,8 @@ h1 {
     font: 600 24px/1.4 "Antidote Fredoka", system-ui, sans-serif;
 }
 
-dl {
+dl,
+form {
     width: 100%;
     margin: 0;
 }
@@ -52,4 +53,59 @@ p {
     margin: 12px 0 0;
     font-size: 14px;
     opacity: 0.75;
+}
+
+form {
+    margin-top: 20px;
+}
+
+label {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 0;
+    cursor: pointer;
+}
+
+label:has(:disabled) {
+    opacity: 0.5;
+    cursor: default;
+}
+
+/* A switch: a track with a knob, which moves to the right when it is on. */
+input {
+    appearance: none;
+    flex: none;
+    box-sizing: border-box;
+    width: 44px;
+    height: 26px;
+    margin: 0;
+    padding: 3px;
+    border-radius: 13px;
+    background: rgb(253 251 212 / 25%);
+    cursor: inherit;
+    transition: background 0.15s;
+}
+
+input::before {
+    content: "";
+    display: block;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: #fdfbd4;
+    transition: transform 0.15s;
+}
+
+input:checked {
+    background: #53b86f;
+}
+
+input:checked::before {
+    transform: translateX(18px);
+}
+
+input:focus-visible {
+    outline: 2px solid #fdfbd4;
+    outline-offset: 2px;
 }

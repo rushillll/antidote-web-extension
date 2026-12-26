@@ -6,6 +6,7 @@
     <link rel="stylesheet" href="popup.css">
     <script src="font.js"></script>
     <script src="statistics.js"></script>
+    <script src="switches.js"></script>
     <script src="popup.js" defer></script>
 </head>
 <body>
@@ -17,5 +18,12 @@
         <div><dt>Reels watched</dt><dd id="watched"></dd></div>
     </dl>
     <p>Since <span id="since"></span></p>
+    <form>
+        <label>Hide reels <input type="checkbox" role="switch" id="reels"></label>
+        <label>Hide suggestions <input type="checkbox" role="switch" id="suggestions"></label>
+        <label>Ask before playing a reel <input type="checkbox" role="switch" id="ask"></label>
+        <label>Wait five seconds to watch <input type="checkbox" role="switch" id="wait"></label>
+    </form>
+    <p id="refresh" role="status" hidden>Refresh the page to see the change.</p>
 </body>
 </html>

@@ -15,6 +15,10 @@
  Anything step 1 misses is blanked out by instagram.css.
 */
 (() => {
+    // The switches in the toolbar menu, which follow-switches.js copies here.
+    const off = localStorage.getItem("antidote-off")?.split(" ") ?? [];
+    const isOn = name => !off.includes(name);
+
     const isReel = media => media?.product_type === "clips";
 
     // The codes that identify reels in addresses. A reel can also open as an ordinary
@@ -55,6 +59,7 @@
 
     // Explore is a list of sections, each laying out a few posts in its own pattern.
     function withoutReelSections(sections) {
+        if (!isOn("reels")) return sections;
         const kept = [];
         const loosePosts = [];
         let pattern;
@@ -78,6 +83,7 @@
     }
 
     function withoutReels(entries, isReelIn) {
+        if (!isOn("reels")) return entries;
         return entries.filter(entry => {
             if (!isReelIn(entry)) return true;
             countHidden(entry);
@@ -115,6 +121,7 @@
     let suggestedBatches = new Set();
 
     function isFeedOver(entries, cursor) {
+        if (!isOn("suggestions")) return false;
         if (entries.some(entry => postIn(entry) && !isSuggestion(entry))) {
             suggestedBatches = new Set();
         } else if (entries.some(isSuggestion)) {
@@ -126,7 +133,7 @@
     // Reels go first, so that suggested ones are counted as hidden too.
     const calmed = (entries, entryIn) =>
         withoutReels(entries, entry => isReelEntry(entryIn(entry)))
-            .filter(entry => !isSuggestion(entryIn(entry)));
+            .filter(entry => !isOn("suggestions") || !isSuggestion(entryIn(entry)));
 
     function postsIn(layout) {
         if (layout === null || typeof layout !== "object") return [];
@@ -200,7 +207,7 @@
     let screen = null;
     // The part of Instagram's page that the screen is in.
     let box = null;
-    // Starts the wait, once the screen can be seen.
+    // Starts the wait, if there is one, once the screen can be seen.
     let startWait = null;
     let coveredReel = null;
     // Whether leaving the covered reel has been counted.
@@ -214,7 +221,7 @@
         const page = path === "/" ? "feed" : /^\/explore\/?$/.test(path) ? "explore" : "other";
         document.documentElement.setAttribute("data-antidote-page", page);
 
-        const reel = openReel();
+        const reel = isOn("ask") ? openReel() : null;
         if (reel !== allowedReel) allowedReel = null;
         if (reel === null || reel === allowedReel) {
             countSkip();
@@ -262,15 +269,18 @@
         screen.append(title, button("Go back", goBack));
         if (reel) {
             const watchButton = button("Watch this reel", () => watch(reel));
-            watchButton.disabled = true;
-            // Lies over the button while it is locked, and empties from right to left.
-            const filter = document.createElement("div");
-            watchButton.append(filter);
-            startWait = () => {
-                const wait = secondsToWait * 1000;
-                filter.animate({ transform: ["scaleX(1)", "scaleX(0)"] }, { duration: wait, fill: "forwards" });
-                setTimeout(() => { watchButton.disabled = false; }, wait);
-            };
+            startWait = () => {};
+            if (isOn("wait")) {
+                watchButton.disabled = true;
+                // Lies over the button while it is locked, and empties from right to left.
+                const filter = document.createElement("div");
+                watchButton.append(filter);
+                startWait = () => {
+                    const wait = secondsToWait * 1000;
+                    filter.animate({ transform: ["scaleX(1)", "scaleX(0)"] }, { duration: wait, fill: "forwards" });
+                    setTimeout(() => { watchButton.disabled = false; }, wait);
+                };
+            }
             screen.append(watchButton);
         }
 

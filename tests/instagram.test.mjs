@@ -85,7 +85,7 @@ function makePost(video) {
 const boxOf = video => video.parentElement.parentElement;
 
 /** Runs the script in a fresh page-like world, with its own JSON, Response and address. */
-function page(path = "/") {
+function page(path = "/", off = "") {
     class Response {
         constructor(text) { this.text = text; }
         async json() { return JSON.parse(this.text); }
@@ -103,6 +103,7 @@ function page(path = "/") {
         Response,
         console,
         location,
+        localStorage: { getItem: key => key === "antidote-off" ? off : null },
         document: {
             documentElement: root,
             body: root,
@@ -190,6 +191,23 @@ test("keeps only posts from people you follow in the feed, and ads", () => {
     ));
 
     assert.deepEqual(ids(data), ["followed", "your own", "shared with someone you follow", "ad", "caught up"]);
+});
+
+test("follows the switches for reels and suggestions", () => {
+    const parsed = off => vm.runInContext("JSON", page("/", off)).parse(feed);
+    assert.deepEqual(ids(parsed("reels")), ["photo", "reel", "carousel"]);
+    assert.deepEqual(ids(parsed("suggestions")), ["photo", "carousel", "suggested photo"]);
+    assert.equal(ids(parsed("reels suggestions")).length, 6);
+
+    const grid = vm.runInContext("JSON", page("/explore/", "reels")).parse(`{"clips":0,${explore.slice(1)}`);
+    assert.equal(grid.sectional_items[1].layout_type, "one_by_two_left");
+});
+
+test("never ends the feed when suggestions are shown", () => {
+    const json = vm.runInContext("JSON", page("/", "suggestions"));
+    for (const cursor of ["1", "2", "3", "4"]) {
+        assert.equal(connection(json.parse(batch(cursor, suggested))).page_info.has_next_page, true);
+    }
 });
 
 test("does not count suggested photos as hidden reels", () => {
@@ -437,4 +455,18 @@ test("does not count reels it leaves in place", () => {
     const tab = page();
     vm.runInContext("JSON", tab).parse(JSON.stringify({ messages: [reel("sent")] }));
     assert.equal(tab.count("hidden"), 0);
+});
+
+test("reels play at once when the reel screen is off", () => {
+    const tab = page("/reel/abc/", "ask");
+    assert.equal(tab.screen(), undefined);
+    assert.equal(tab.video.paused, false);
+    tab.go("/");
+    assert.equal(tab.count("skipped"), 0);
+});
+
+test("a reel can be watched at once when the wait is off", () => {
+    const tab = page("/reel/abc/", "wait");
+    assert.notEqual(tab.screen(), undefined);
+    assert.ok(press(tab, "Watch this reel"));
 });
