@@ -27,21 +27,27 @@ html[data-antidote-page="explore"] main a[href*="/reel/"] {
 }
 
 /*
- The screen that covers a reel when one is opened. instagram.js places it over
- the video, and until there is one it waits in the middle, in the shape of a reel.
+ The box around a reel, while the screen is in it. This keeps the screen above the
+ reel's own controls, but below menus and messages that open over the page.
 */
+[data-antidote-box] {
+    isolation: isolate !important;
+}
+
+[data-antidote-box="static"] {
+    position: relative !important;
+}
+
+/* The screen that covers a reel when one is opened. instagram.js puts it in the reel's box. */
 #antidote-screen {
-    --emerald: #002e23;
+    /* #002e23, letting a little of the blurred reel through. */
+    --emerald: rgb(0 46 35 / 78%);
     --beige: #fdfbd4;
     --brown: #2e1a0e;
 
-    position: fixed;
+    position: absolute;
+    inset: 0;
     box-sizing: border-box;
-    left: 50%;
-    top: 50%;
-    width: min(400px, 90vw);
-    height: min(710px, 90vh);
-    translate: -50% -50%;
     overflow: hidden;
     z-index: 2147483647;
     display: flex;
@@ -54,12 +60,19 @@ html[data-antidote-page="explore"] main a[href*="/reel/"] {
     font: 600 17px/1.4 "Antidote Fredoka", system-ui, sans-serif;
     /* Brown can't be read on this green, so it is kept for the buttons. */
     color: var(--beige);
-    background: var(--emerald);
-    touch-action: none;
+    cursor: default;
+    user-select: none;
+    pointer-events: auto;
 }
 
-#antidote-screen[data-over-video] {
-    translate: none;
+/* The green. It reaches past the edges, where browsers blur less, and the screen cuts it off. */
+#antidote-screen::after {
+    content: "";
+    position: absolute;
+    inset: -48px;
+    z-index: -1;
+    background: var(--emerald);
+    backdrop-filter: blur(24px);
 }
 
 /* The same picture as logo.svg. */

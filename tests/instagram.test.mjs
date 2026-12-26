@@ -45,23 +45,43 @@ const explore = JSON.stringify({
 class Element {
     constructor() { this.children = []; this.attributes = {}; this.listeners = {}; this.style = {}; }
     append(...children) {
-        for (const child of children) { child.parent = this; this.children.push(child); }
+        for (const child of children) { child.parentElement = this; this.children.push(child); }
     }
-    remove() { this.parent.children.splice(this.parent.children.indexOf(this), 1); }
+    remove() {
+        const siblings = this.parentElement?.children;
+        siblings?.splice(siblings.indexOf(this), 1);
+        this.parentElement = null;
+    }
     setAttribute(name, value) { this.attributes[name] = value; }
-    toggleAttribute(name, on) {
-        if (on) this.attributes[name] = "";
-        else delete this.attributes[name];
-    }
+    removeAttribute(name) { delete this.attributes[name]; }
+    getBoundingClientRect() { return this.rect; }
     addEventListener(name, listener) { this.listeners[name] = listener; }
 }
 
-const makeVideo = () => ({
+const rect = (left, top, width, height) => ({ left, top, width, height, right: left + width, bottom: top + height });
+
+const makeVideo = () => Object.assign(new Element(), {
     paused: false,
     pause() { this.paused = true; },
     async play() { this.paused = false; },
-    getBoundingClientRect: () => ({ left: 400, top: -50, right: 800, bottom: 650 }),
+    rect: rect(400, 50, 400, 700),
+    style: {},
 });
+
+/** A post with a reel in it: the card, a rounded box as big as the video, a wrapper without a size, the video. */
+function makePost(video) {
+    const [card, box, wrapper] = [new Element(), new Element(), new Element()];
+    card.rect = rect(400, 50, 800, 700);
+    box.rect = rect(400, 50, 400, 700);
+    box.style.borderRadius = "12px";
+    wrapper.rect = rect(400, 50, 400, 0);
+    card.append(box);
+    box.append(wrapper);
+    wrapper.append(video);
+    return { card, box };
+}
+
+const boxOf = video => video.parentElement.parentElement;
 
 /** Runs the script in a fresh page-like world, with its own JSON, Response and address. */
 function page(path = "/") {
@@ -71,6 +91,9 @@ function page(path = "/") {
     }
     const root = new Element();
     const video = makeVideo();
+    const post = makePost(video);
+    const videos = [video];
+    const frames = [];
     const location = { pathname: path };
     const pageListeners = {};
     const context = vm.createContext({
@@ -79,8 +102,9 @@ function page(path = "/") {
         location,
         document: {
             documentElement: root,
+            body: root,
             createElement: () => new Element(),
-            querySelectorAll: selector => selector === "video" ? [video] : [],
+            querySelectorAll: selector => selector === "video" ? videos : [],
             addEventListener: (name, listener) => { pageListeners[name] = listener; },
         },
         history: {
@@ -91,7 +115,8 @@ function page(path = "/") {
             back() { this.wentBack = true; },
         },
         addEventListener() {},
-        requestAnimationFrame() {},
+        requestAnimationFrame: callback => { frames.push(callback); },
+        getComputedStyle: element => ({ position: "static", borderRadius: "0px", overflowX: "visible", ...element.style }),
         innerWidth: 1280,
         innerHeight: 800,
     });
@@ -99,9 +124,12 @@ function page(path = "/") {
     return Object.assign(context, {
         root,
         video,
+        videos,
+        post,
         pageListeners,
+        nextFrame: () => frames.splice(0).forEach(callback => callback()),
         go: url => context.history.pushState(null, "", url),
-        screen: () => root.children.find(child => child.id === "antidote-screen"),
+        screen: () => videos.map(boxOf).flatMap(box => box.children).find(child => child.id === "antidote-screen"),
     });
 }
 
@@ -215,8 +243,42 @@ test("the Reels tab itself can't be watched, but the reel it leads to can", () =
     assert.equal(press(tab, "Watch this reel"), true);
 });
 
-test("covers only the visible part of the reel", () => {
-    const { style, attributes } = page("/reel/abc/").screen();
-    assert.deepEqual({ ...style }, { left: "400px", top: "0px", width: "400px", height: "650px" });
-    assert.ok("data-over-video" in attributes);
+test("puts the screen in the reel's own box, with its corners, and leaves the box as it was", () => {
+    const tab = page("/reel/abc/");
+    const { box, card } = tab.post;
+    assert.equal(tab.screen().parentElement, box);
+    assert.equal(tab.screen().style.borderRadius, "12px");
+    assert.equal(box.attributes["data-antidote-box"], "static");
+    assert.deepEqual(card.children, [box]);
+
+    tab.go("/");
+    assert.equal(tab.screen(), undefined);
+    assert.deepEqual(box.attributes, {});
+});
+
+test("leaves the corners to the reel's box when it already cuts them", () => {
+    const tab = page("/");
+    tab.post.box.style.overflowX = "hidden";
+    tab.go("/reel/abc/");
+    assert.equal(tab.screen().style.borderRadius, "");
+});
+
+test("puts the screen back when Instagram redraws the reel", () => {
+    const tab = page("/reel/abc/");
+    const redrawn = makeVideo();
+    makePost(redrawn);
+    tab.videos.splice(0, 1, redrawn);
+    tab.nextFrame();
+    assert.equal(tab.screen().parentElement, boxOf(redrawn));
+    assert.deepEqual(tab.post.box.attributes, {});
+});
+
+test("waits for the video before showing the screen", () => {
+    const tab = page("/");
+    const [video] = tab.videos.splice(0);
+    tab.go("/reel/abc/");
+    assert.equal(tab.screen(), undefined);
+    tab.videos.push(video);
+    tab.nextFrame();
+    assert.notEqual(tab.screen(), undefined);
 });
