@@ -113,6 +113,8 @@
     }
 
     let screen = null;
+    // The part of Instagram's page that the screen is in.
+    let box = null;
     let coveredReel = null;
     // The one reel that may play. Moving on to any other page asks again.
     let allowedReel = null;
@@ -142,7 +144,7 @@
     }
 
     function uncover() {
-        screen?.remove();
+        detach();
         screen = null;
         coveredReel = null;
     }
@@ -151,7 +153,7 @@
         coveredReel = reel;
         screen = document.createElement("div");
         screen.id = "antidote-screen";
-        screen.setAttribute("role", "dialog");
+        screen.setAttribute("role", "group");
         screen.setAttribute("aria-label", "Misclick?");
 
         const title = document.createElement("h1");
@@ -159,42 +161,93 @@
         screen.append(title, button("Go back", goBack));
         if (reel) screen.append(button("Watch this reel", () => watch(reel)));
 
-        // Outside <body>, which Instagram redraws.
-        document.documentElement.append(screen);
-        followVideo();
-    }
-
-    // Keeps the screen exactly over the reel while the page loads, scrolls and resizes.
-    // Until there is a video to cover, instagram.css puts the screen in the middle.
-    function followVideo() {
-        if (!screen) return;
-        const area = reelArea();
-        screen.toggleAttribute("data-over-video", area !== null);
-        for (const side of ["left", "top", "width", "height"]) {
-            screen.style[side] = area ? `${area[side]}px` : "";
+        // The cover sits inside the reel's own box, so keep its clicks from Instagram's
+        // controls there, such as pressing the video to play it.
+        for (const name of ["click", "dblclick", "mousedown", "mouseup", "pointerdown", "pointerup", "keydown", "keyup"]) {
+            screen.addEventListener(name, event => event.stopPropagation());
         }
-        requestAnimationFrame(followVideo);
+        attach();
     }
 
-    // The part of the window taken up by the reel: the video that shows the most.
-    function reelArea() {
+    // Puts the screen inside the box that holds the reel, so it scrolls with the page and
+    // is cut to the same shape. Instagram can redraw that box or move on to another video,
+    // so check again on every frame. Without a video there is nothing to cover.
+    function attach() {
+        if (!screen) return;
+        const video = reelVideo();
+        const found = video && boxAround(video);
+        if (!found) {
+            detach();
+        } else if (found !== box || screen.parentElement !== box) {
+            detach();
+            box = found;
+            const isStatic = getComputedStyle(box).position === "static";
+            box.setAttribute("data-antidote-box", isStatic ? "static" : "positioned");
+            screen.style.borderRadius = cornersOf(video, box);
+            box.append(screen);
+        }
+        requestAnimationFrame(attach);
+    }
+
+    function detach() {
+        screen?.remove();
+        box?.removeAttribute("data-antidote-box");
+        box = null;
+    }
+
+    // The reel on show: the video that takes up the most of the window.
+    function reelVideo() {
         // A reel opened on top of another page is in a dialog, and that page may have videos too.
         const inDialog = document.querySelectorAll('[role="dialog"] video');
         const videos = inDialog.length > 0 ? inDialog : document.querySelectorAll("video");
 
         let largest = null;
+        let largestArea = 0;
         for (const video of videos) {
-            const box = video.getBoundingClientRect();
-            const left = Math.max(box.left, 0);
-            const top = Math.max(box.top, 0);
-            const width = Math.min(box.right, innerWidth) - left;
-            const height = Math.min(box.bottom, innerHeight) - top;
-            if (width <= 0 || height <= 0) continue;
-            if (!largest || width * height > largest.width * largest.height) {
-                largest = { left, top, width, height };
+            const { left, top, right, bottom } = video.getBoundingClientRect();
+            const width = Math.min(right, innerWidth) - Math.max(left, 0);
+            const height = Math.min(bottom, innerHeight) - Math.max(top, 0);
+            if (width > 0 && height > 0 && width * height > largestArea) {
+                largest = video;
+                largestArea = width * height;
             }
         }
-        return largest;
+        // Scrolled out of sight, so stay where it is.
+        return largest ?? box?.querySelector("video") ?? null;
+    }
+
+    // The outermost element of the same size as the video's own box. Its controls, such as
+    // the sound button, are in between, so the screen covers those too.
+    function boxAround(video) {
+        let found = null;
+        let size = null;
+        for (let element = video.parentElement; element && element !== document.body; element = element.parentElement) {
+            const { width, height } = element.getBoundingClientRect();
+            // Some wrappers have no size, because what is in them is placed freely.
+            if (width === 0 || height === 0) continue;
+            if (found && (Math.abs(width - size.width) > 2 || Math.abs(height - size.height) > 2)) break;
+            found = element;
+            size ??= { width, height };
+        }
+        return found;
+    }
+
+    // The rounded corners of the reel, which can be set on any of the elements around it.
+    function cornersOf(video, outermost) {
+        // Already cut to shape by its box. Doing it twice lets a thin line of video through.
+        const { borderRadius, overflowX } = getComputedStyle(outermost);
+        if (isRounded(borderRadius) && overflowX !== "visible") return "";
+
+        for (let element = video; element; element = element.parentElement) {
+            const corners = getComputedStyle(element).borderRadius;
+            if (isRounded(corners)) return corners;
+            if (element === outermost) break;
+        }
+        return "";
+    }
+
+    function isRounded(corners) {
+        return corners !== "" && !/^0(px|%)?$/.test(corners);
     }
 
     function button(label, action) {
