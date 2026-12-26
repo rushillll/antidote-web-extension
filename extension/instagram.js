@@ -112,9 +112,14 @@
         return post && reelCodes.has(post[1]) ? post[1] : null;
     }
 
+    // How long the screen makes you wait before a reel can be watched.
+    const secondsToWait = 5;
+
     let screen = null;
     // The part of Instagram's page that the screen is in.
     let box = null;
+    // Starts the wait, once the screen can be seen.
+    let startWait = null;
     let coveredReel = null;
     // The one reel that may play. Moving on to any other page asks again.
     let allowedReel = null;
@@ -145,6 +150,7 @@
 
     function uncover() {
         detach();
+        startWait = null;
         screen = null;
         coveredReel = null;
     }
@@ -159,7 +165,19 @@
         const title = document.createElement("h1");
         title.textContent = "Misclick?";
         screen.append(title, button("Go back", goBack));
-        if (reel) screen.append(button("Watch this reel", () => watch(reel)));
+        if (reel) {
+            const watchButton = button("Watch this reel", () => watch(reel));
+            watchButton.disabled = true;
+            // Lies over the button while it is locked, and empties from right to left.
+            const filter = document.createElement("div");
+            watchButton.append(filter);
+            startWait = () => {
+                const wait = secondsToWait * 1000;
+                filter.animate({ transform: ["scaleX(1)", "scaleX(0)"] }, { duration: wait, fill: "forwards" });
+                setTimeout(() => { watchButton.disabled = false; }, wait);
+            };
+            screen.append(watchButton);
+        }
 
         // The cover sits inside the reel's own box, so keep its clicks from Instagram's
         // controls there, such as pressing the video to play it.
@@ -185,6 +203,8 @@
             box.setAttribute("data-antidote-box", isStatic ? "static" : "positioned");
             screen.style.borderRadius = cornersOf(video, box);
             box.append(screen);
+            startWait?.();
+            startWait = null;
         }
         requestAnimationFrame(attach);
     }
