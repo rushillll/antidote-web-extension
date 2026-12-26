@@ -116,7 +116,7 @@ function page(path = "/") {
         },
         addEventListener() {},
         requestAnimationFrame: callback => { frames.push(callback); },
-        getComputedStyle: element => ({ position: "static", borderRadius: "0px", ...element.style }),
+        getComputedStyle: element => ({ position: "static", borderRadius: "0px", overflowX: "visible", ...element.style }),
         innerWidth: 1280,
         innerHeight: 800,
     });
@@ -254,6 +254,13 @@ test("puts the screen in the reel's own box, with its corners, and leaves the bo
     tab.go("/");
     assert.equal(tab.screen(), undefined);
     assert.deepEqual(box.attributes, {});
+});
+
+test("leaves the corners to the reel's box when it already cuts them", () => {
+    const tab = page("/");
+    tab.post.box.style.overflowX = "hidden";
+    tab.go("/reel/abc/");
+    assert.equal(tab.screen().style.borderRadius, "");
 });
 
 test("puts the screen back when Instagram redraws the reel", () => {

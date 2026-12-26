@@ -234,12 +234,20 @@
 
     // The rounded corners of the reel, which can be set on any of the elements around it.
     function cornersOf(video, outermost) {
+        // Already cut to shape by its box. Doing it twice lets a thin line of video through.
+        const { borderRadius, overflowX } = getComputedStyle(outermost);
+        if (isRounded(borderRadius) && overflowX !== "visible") return "";
+
         for (let element = video; element; element = element.parentElement) {
             const corners = getComputedStyle(element).borderRadius;
-            if (corners && !/^0(px|%)?$/.test(corners)) return corners;
+            if (isRounded(corners)) return corners;
             if (element === outermost) break;
         }
         return "";
+    }
+
+    function isRounded(corners) {
+        return corners !== "" && !/^0(px|%)?$/.test(corners);
     }
 
     function button(label, action) {
