@@ -12,6 +12,7 @@
     "default_popup": "popup.html",
     "default_area": "navbar"
   },
+  "permissions": ["storage"],
   "content_scripts": [
     {
       "matches": ["https://www.instagram.com/*"],
@@ -23,6 +24,11 @@
       "js": ["font.js", "instagram.js"],
       "run_at": "document_start",
       "world": "MAIN"
+    },
+    {
+      "matches": ["https://www.instagram.com/*"],
+      "js": ["statistics.js", "counter.js"],
+      "run_at": "document_start"
     },
     {
       "matches": ["https://www.facebook.com/*"],

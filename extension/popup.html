@@ -5,11 +5,17 @@
     <title>Antidote</title>
     <link rel="stylesheet" href="popup.css">
     <script src="font.js"></script>
+    <script src="statistics.js"></script>
     <script src="popup.js" defer></script>
 </head>
 <body>
     <img src="icon.png" alt="">
-    <button data-url="https://www.instagram.com/">Instagram</button>
-    <button data-url="https://www.facebook.com/">Facebook</button>
+    <h1>Antidote</h1>
+    <dl>
+        <div><dt>Reels hidden</dt><dd id="hidden"></dd></div>
+        <div><dt>Reels skipped</dt><dd id="skipped"></dd></div>
+        <div><dt>Reels watched</dt><dd id="watched"></dd></div>
+    </dl>
+    <p>Since <span id="since"></span></p>
 </body>
 </html>

@@ -96,6 +96,7 @@ function page(path = "/") {
     const videos = [video];
     const frames = [];
     let timers = [];
+    const counts = {};
     const location = { pathname: path };
     const pageListeners = {};
     const context = vm.createContext({
@@ -108,6 +109,7 @@ function page(path = "/") {
             createElement: () => new Element(),
             querySelectorAll: selector => selector === "video" ? videos : [],
             addEventListener: (name, listener) => { pageListeners[name] = listener; },
+            dispatchEvent: ({ type, detail }) => { counts[type] = (counts[type] ?? 0) + detail; },
         },
         history: {
             length: 2,
@@ -117,6 +119,7 @@ function page(path = "/") {
             back() { this.wentBack = true; },
         },
         addEventListener() {},
+        CustomEvent: class { constructor(type, { detail }) { Object.assign(this, { type, detail }); } },
         requestAnimationFrame: callback => { frames.push(callback); },
         setTimeout: (callback, delay) => { timers.push({ callback, delay }); },
         getComputedStyle: element => ({ position: "static", borderRadius: "0px", overflowX: "visible", ...element.style }),
@@ -137,6 +140,7 @@ function page(path = "/") {
             timers = timers.filter(timer => timer.delay > 0);
             due.forEach(timer => timer.callback());
         },
+        count: kind => counts[`antidote-${kind}`] ?? 0,
         nextFrame: () => frames.splice(0).forEach(callback => callback()),
         go: url => context.history.pushState(null, "", url),
         screen: () => videos.map(boxOf).flatMap(box => box.children).find(child => child.id === "antidote-screen"),
@@ -320,4 +324,52 @@ test("the wait starts when the screen can be seen", () => {
     assert.equal(press(tab, "Watch this reel"), false);
     tab.wait(5);
     assert.ok(press(tab, "Watch this reel"));
+});
+
+test("counts a reel once when it is left without watching, whichever way", () => {
+    const tab = page("/reel/abc/");
+    press(tab, "Go back");
+    assert.equal(tab.count("skipped"), 1);
+    tab.go("/");
+    assert.equal(tab.count("skipped"), 1);
+
+    tab.go("/reels/abc/");
+    tab.go("/reels/next/");
+    assert.equal(tab.count("skipped"), 2);
+    tab.go("/direct/inbox/");
+    assert.equal(tab.count("skipped"), 3);
+});
+
+test("does not count as skipped a watched reel, the Reels tab, or a screen that never showed", () => {
+    const tab = page("/reel/abc/");
+    tab.wait(5);
+    press(tab, "Watch this reel");
+    assert.equal(tab.count("watched"), 1);
+    tab.go("/");
+
+    tab.go("/reels/");
+    tab.go("/");
+
+    tab.videos.length = 0;
+    tab.go("/reel/unseen/");
+    tab.go("/");
+    assert.equal(tab.count("skipped"), 0);
+});
+
+test("counts each reel removed from the feed and Explore once", async () => {
+    const tab = page();
+    const { Response } = tab;
+    await new Response(explore).json();
+    assert.equal(tab.count("hidden"), 3);
+    await new Response(explore).json();
+    assert.equal(tab.count("hidden"), 3);
+    // One reel, one suggested reel, and a row with none listed.
+    await new Response(feed).json();
+    assert.equal(tab.count("hidden"), 5);
+});
+
+test("does not count reels it leaves in place", () => {
+    const tab = page();
+    vm.runInContext("JSON", tab).parse(JSON.stringify({ messages: [reel("sent")] }));
+    assert.equal(tab.count("hidden"), 0);
 });
