@@ -105,7 +105,12 @@ html[data-antidote-page="explore"] main a[href*="/reel/"] {
     cursor: pointer;
 }
 
-#antidote-screen button:hover {
+#antidote-screen button:disabled {
+    opacity: 0.45;
+    cursor: default;
+}
+
+#antidote-screen button:enabled:hover {
     background: #fff;
 }
 
