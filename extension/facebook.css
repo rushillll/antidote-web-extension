@@ -4,11 +4,13 @@
  Facebook's class names change often and its labels depend on the language, so match
  on links instead. Both the top bar and the menu on the left link to /reel/?s=tab. A single
  reel is /reel/<number>/, which these don't match.
+
+ "data-antidote-off" names the switches that are off in the toolbar menu.
 */
 
 /* The Reels tab. */
-a:is([href*="/reel/?s=tab"], [href$="/reel/"]),
+html:not([data-antidote-off~="reels-tab"]) a:is([href*="/reel/?s=tab"], [href$="/reel/"]),
 /* The list item that holds only that tab, so the others close the gap. */
-li:has(a:is([href*="/reel/?s=tab"], [href$="/reel/"])):not(:has(a:not([href*="/reel/?s=tab"], [href$="/reel/"]))) {
+html:not([data-antidote-off~="reels-tab"]) li:has(a:is([href*="/reel/?s=tab"], [href$="/reel/"])):not(:has(a:not([href*="/reel/?s=tab"], [href$="/reel/"]))) {
     display: none !important;
 }
