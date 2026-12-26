@@ -62,7 +62,7 @@ html[data-antidote-page="explore"] main a[href*="/reel/"] {
     gap: 12px;
     padding: 24px;
     text-align: center;
-    font: 700 16px/1.4 "Antidote Merriweather", Georgia, serif;
+    font: 400 17px/1.4 "Antidote Urbanist", system-ui, sans-serif;
     /* Brown can't be read on this green, so it is kept for the buttons. */
     color: var(--beige);
     cursor: default;
@@ -92,8 +92,7 @@ html[data-antidote-page="explore"] main a[href*="/reel/"] {
 
 #antidote-screen h1 {
     margin: 0 0 12px;
-    font: inherit;
-    font-size: 30px;
+    font: 600 30px/1.4 "Antidote Outfit", system-ui, sans-serif;
     color: inherit;
 }
 
@@ -107,7 +106,6 @@ html[data-antidote-page="explore"] main a[href*="/reel/"] {
     border: 0;
     border-radius: 12px;
     font: inherit;
-    font-weight: 400;
     color: var(--brown);
     background: var(--beige);
     cursor: pointer;

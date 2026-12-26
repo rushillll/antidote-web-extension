@@ -13,7 +13,7 @@ body {
     flex-direction: column;
     align-items: center;
     padding: 24px 32px;
-    font: 400 15px/1.4 "Antidote Merriweather", Georgia, serif;
+    font: 400 17px/1.4 "Antidote Urbanist", system-ui, sans-serif;
     color: #fdfbd4;
     background: #002e23;
 }
@@ -44,12 +44,12 @@ dl div {
 
 dd {
     margin: 0;
-    font-size: 18px;
+    font-size: 20px;
     font-weight: 700;
 }
 
 p {
     margin: 12px 0 0;
-    font-size: 13px;
+    font-size: 14px;
     opacity: 0.75;
 }
