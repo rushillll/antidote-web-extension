@@ -117,7 +117,7 @@ html[data-antidote-page="explore"] main a[href*="/reel/"] {
     position: absolute;
     inset: 0;
     pointer-events: none;
-    background: rgb(0 46 35 / 60%);
+    background: rgb(120 95 40 / 40%);
     transform-origin: left;
 }
 
