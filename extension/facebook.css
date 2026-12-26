@@ -9,8 +9,8 @@
 */
 
 /* The Reels tab. */
-html:not([data-antidote-off~="reels"]) a:is([href*="/reel/?s=tab"], [href$="/reel/"]),
+html:not([data-antidote-off~="reels-tab"]) a:is([href*="/reel/?s=tab"], [href$="/reel/"]),
 /* The list item that holds only that tab, so the others close the gap. */
-html:not([data-antidote-off~="reels"]) li:has(a:is([href*="/reel/?s=tab"], [href$="/reel/"])):not(:has(a:not([href*="/reel/?s=tab"], [href$="/reel/"]))) {
+html:not([data-antidote-off~="reels-tab"]) li:has(a:is([href*="/reel/?s=tab"], [href$="/reel/"])):not(:has(a:not([href*="/reel/?s=tab"], [href$="/reel/"]))) {
     display: none !important;
 }

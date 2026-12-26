@@ -7,11 +7,11 @@
 */
 
 /* The Reels tab. */
-html:not([data-antidote-off~="reels"]) a:is([href="/reels/"], [href="/reels"]),
+html:not([data-antidote-off~="reels-tab"]) a:is([href="/reels/"], [href="/reels"]),
 /* The boxes that hold only that tab, so the other tabs close the gap. */
-html:not([data-antidote-off~="reels"]) :is(div, span, li):has(> a:is([href="/reels/"], [href="/reels"]):only-child),
-html:not([data-antidote-off~="reels"]) :is(div, span, li):has(> :only-child > a:is([href="/reels/"], [href="/reels"]):only-child),
-html:not([data-antidote-off~="reels"]) :is(div, span, li):has(> :only-child > :only-child > a:is([href="/reels/"], [href="/reels"]):only-child) {
+html:not([data-antidote-off~="reels-tab"]) :is(div, span, li):has(> a:is([href="/reels/"], [href="/reels"]):only-child),
+html:not([data-antidote-off~="reels-tab"]) :is(div, span, li):has(> :only-child > a:is([href="/reels/"], [href="/reels"]):only-child),
+html:not([data-antidote-off~="reels-tab"]) :is(div, span, li):has(> :only-child > :only-child > a:is([href="/reels/"], [href="/reels"]):only-child) {
     display: none !important;
 }
 
@@ -19,7 +19,7 @@ html:not([data-antidote-off~="reels"]) :is(div, span, li):has(> :only-child > :o
  Reels in the feed that instagram.js did not catch. They keep their height,
  because the feed stops loading when a post in it shrinks to nothing.
 */
-html[data-antidote-page="feed"]:not([data-antidote-off~="reels"]) main article:has(a[href*="/reel/"]) {
+html[data-antidote-page="feed"] main article:has(a[href*="/reel/"]) {
     visibility: hidden !important;
 }
 
@@ -29,7 +29,7 @@ html[data-antidote-page="feed"]:not([data-antidote-off~="suggestions"]) div:has(
 }
 
 /* Reels in the Explore grid that instagram.js did not catch. */
-html[data-antidote-page="explore"]:not([data-antidote-off~="reels"]) main a[href*="/reel/"] {
+html[data-antidote-page="explore"]:not([data-antidote-off~="explore-reels"]) main a[href*="/reel/"] {
     visibility: hidden !important;
 }
 

@@ -59,7 +59,7 @@
 
     // Explore is a list of sections, each laying out a few posts in its own pattern.
     function withoutReelSections(sections) {
-        if (!isOn("reels")) return sections;
+        if (!isOn("explore-reels")) return sections;
         const kept = [];
         const loosePosts = [];
         let pattern;
@@ -83,7 +83,6 @@
     }
 
     function withoutReels(entries, isReelIn) {
-        if (!isOn("reels")) return entries;
         return entries.filter(entry => {
             if (!isReelIn(entry)) return true;
             countHidden(entry);
@@ -270,7 +269,7 @@
         if (reel) {
             const watchButton = button("Watch this reel", () => watch(reel));
             startWait = () => {};
-            if (isOn("wait")) {
+            if (isOn("timer")) {
                 watchButton.disabled = true;
                 // Lies over the button while it is locked, and empties from right to left.
                 const filter = document.createElement("div");

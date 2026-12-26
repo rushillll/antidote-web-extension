@@ -9,23 +9,28 @@
     "use strict";
 
     const key = "antidote-off";
+    const site = location.hostname.includes("facebook") ? "facebook" : "instagram";
+
+    async function loadOff() {
+        return (await Switches.loadOff())[site].join(" ");
+    }
 
     function copy(off) {
-        localStorage.setItem(key, off.join(" "));
+        localStorage.setItem(key, off);
     }
 
     const used = localStorage.getItem(key) ?? "";
     document.documentElement.setAttribute("data-antidote-off", used);
 
     chrome.storage.onChanged.addListener(async changes => {
-        if (changes.off) copy(await Switches.loadOff());
+        if (changes.off) copy(await loadOff());
     });
 
     // The copy is out of date if a switch was changed while no page of this site was open.
     // The page has barely started, so start it again, unless the copy can't be saved.
-    Switches.loadOff().then(off => {
-        if (off.join(" ") === used) return;
+    loadOff().then(off => {
+        if (off === used) return;
         copy(off);
-        if (localStorage.getItem(key) === off.join(" ")) location.reload();
+        if (localStorage.getItem(key) === off) location.reload();
     });
 })();

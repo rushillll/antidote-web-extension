@@ -193,13 +193,12 @@ test("keeps only posts from people you follow in the feed, and ads", () => {
     assert.deepEqual(ids(data), ["followed", "your own", "shared with someone you follow", "ad", "caught up"]);
 });
 
-test("follows the switches for reels and suggestions", () => {
+test("follows the switches for Explore and suggestions, and keeps reels out of the feed", () => {
     const parsed = off => vm.runInContext("JSON", page("/", off)).parse(feed);
-    assert.deepEqual(ids(parsed("reels")), ["photo", "reel", "carousel"]);
     assert.deepEqual(ids(parsed("suggestions")), ["photo", "carousel", "suggested photo"]);
-    assert.equal(ids(parsed("reels suggestions")).length, 6);
+    assert.deepEqual(ids(parsed("reels-tab explore-reels")), ["photo", "carousel"]);
 
-    const grid = vm.runInContext("JSON", page("/explore/", "reels")).parse(`{"clips":0,${explore.slice(1)}`);
+    const grid = vm.runInContext("JSON", page("/explore/", "explore-reels")).parse(`{"clips":0,${explore.slice(1)}`);
     assert.equal(grid.sectional_items[1].layout_type, "one_by_two_left");
 });
 
@@ -465,8 +464,8 @@ test("reels play at once when the reel screen is off", () => {
     assert.equal(tab.count("skipped"), 0);
 });
 
-test("a reel can be watched at once when the wait is off", () => {
-    const tab = page("/reel/abc/", "wait");
+test("a reel can be watched at once when the timer is off", () => {
+    const tab = page("/reel/abc/", "timer");
     assert.notEqual(tab.screen(), undefined);
     assert.ok(press(tab, "Watch this reel"));
 });
