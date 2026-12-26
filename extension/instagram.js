@@ -20,6 +20,29 @@
     // post, at /p/<code>/, and then only the data says that it is a reel.
     const reelCodes = new Set();
 
+    // MARK: Counting, for the statistics in the toolbar menu
+
+    // Tells counter.js, which saves the numbers.
+    function report(kind, amount = 1) {
+        document.dispatchEvent(new CustomEvent(`antidote-${kind}`, { detail: amount }));
+    }
+
+    // Instagram can send the same reel twice, so each one counts once until the page is reloaded.
+    const hiddenReels = new Set();
+    let unreported = 0;
+
+    function countHidden(data) {
+        if (data === null || typeof data !== "object") return;
+        if (!isReel(data)) {
+            Object.values(data).forEach(countHidden);
+            return;
+        }
+        const reel = data.code ?? data.pk ?? data.id ?? data;
+        if (hiddenReels.has(reel)) return;
+        hiddenReels.add(reel);
+        unreported++;
+    }
+
     // MARK: Removing reels from the data
 
     // A feed entry holds its post under a key that depends on its kind, such as
@@ -43,7 +66,7 @@
             }
             // Most patterns need a reel, so what is left moves to plain rows of three.
             pattern ??= section;
-            loosePosts.push(...posts.filter(post => !isReel(post.media)));
+            loosePosts.push(...withoutReels(posts, post => isReel(post.media)));
         }
 
         for (let i = 0; i < loosePosts.length; i += 3) {
@@ -51,6 +74,14 @@
             kept.push({ ...pattern, layout_type: "media_grid", layout_content: { medias } });
         }
         return kept;
+    }
+
+    function withoutReels(entries, isReelIn) {
+        return entries.filter(entry => {
+            if (!isReelIn(entry)) return true;
+            countHidden(entry);
+            return false;
+        });
     }
 
     function postsIn(layout) {
@@ -66,9 +97,9 @@
         for (const [key, value] of Object.entries(data)) {
             filter(value);
             if (key.includes("feed__timeline") && Array.isArray(value?.edges)) {
-                value.edges = value.edges.filter(edge => !isReelEntry(edge?.node));
+                value.edges = withoutReels(value.edges, edge => isReelEntry(edge?.node));
             } else if (key === "feed_items" && Array.isArray(value)) {
-                data[key] = value.filter(item => !isReelEntry(item));
+                data[key] = withoutReels(value, isReelEntry);
             } else if (key === "sectional_items" && Array.isArray(value)) {
                 data[key] = withoutReelSections(value);
             }
@@ -79,6 +110,8 @@
     function filtered(data) {
         try {
             filter(data);
+            if (unreported > 0) report("hidden", unreported);
+            unreported = 0;
             update();
         } catch (error) {
             console.error("Antidote could not filter this data", error);
@@ -159,12 +192,12 @@
         coveredReel = null;
     }
 
-    // Tells counter.js about a reel that is left without watching, by any way out.
+    // Counts a reel that is left without watching, by any way out.
     // The Reels tab has no reel of its own, and a screen still waiting for its video was never seen.
     function countSkip() {
         if (!coveredReel || startWait || isCounted) return;
         isCounted = true;
-        document.dispatchEvent(new CustomEvent("antidote-skip"));
+        report("skipped");
     }
 
     function cover(reel) {
@@ -299,6 +332,7 @@
 
     function watch(reel) {
         allowedReel = reel;
+        report("watched");
         uncover();
         // If the browser refuses, Instagram's own play button is there.
         stoppedVideo?.play().catch(() => {});

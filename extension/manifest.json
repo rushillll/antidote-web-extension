@@ -27,7 +27,7 @@
     },
     {
       "matches": ["https://www.instagram.com/*"],
-      "js": ["skips.js", "counter.js"],
+      "js": ["statistics.js", "counter.js"],
       "run_at": "document_start"
     },
     {

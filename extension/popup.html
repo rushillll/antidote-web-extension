@@ -5,12 +5,20 @@
     <title>Antidote</title>
     <link rel="stylesheet" href="popup.css">
     <script src="font.js"></script>
-    <script src="skips.js"></script>
+    <script src="statistics.js"></script>
     <script src="popup.js" defer></script>
 </head>
 <body>
     <img src="icon.png" alt="">
-    <p><strong id="count"></strong> <span id="unit"></span> skipped<br>in the last 7 days</p>
+    <section>
+        <h1>Reels</h1>
+        <dl>
+            <div><dt>hidden</dt><dd id="hidden"></dd></div>
+            <div><dt>skipped</dt><dd id="skipped"></dd></div>
+            <div><dt>watched</dt><dd id="watched"></dd></div>
+        </dl>
+        <p>since <span id="since"></span></p>
+    </section>
     <button data-url="https://www.instagram.com/">Instagram</button>
     <button data-url="https://www.facebook.com/">Facebook</button>
 </body>
