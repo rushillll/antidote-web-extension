@@ -2,9 +2,9 @@
 
 Instagram and Facebook without short-form content.
 
-Antidote is a Firefox extension, built in small pieces. A toolbar button opens either site.
+Antidote is a Firefox extension, built in small pieces.
 
-- **Instagram:** hides the Reels tab, removes reels from the feed and Explore, and covers any reel that is opened. You can go back, or wait five seconds and watch that one.
+- **Instagram:** hides the Reels tab, removes reels from the feed and Explore, and covers any reel that is opened. You can go back, or wait five seconds and watch that one. The toolbar menu shows how many reels were hidden, skipped and watched. Those numbers never leave your browser.
 - **Facebook:** hides the Reels tab. The rest is still to come.
 
 ## Run it in Firefox
@@ -13,7 +13,7 @@ You need Firefox 128 or later.
 
 1. Open `about:debugging#/runtime/this-firefox` in Firefox.
 2. Press **Load Temporary Add-on…** and choose `manifest.json` in the `extension` folder.
-3. Press the sapling in the toolbar and choose Instagram or Facebook.
+3. Open Instagram or Facebook. The sapling in the toolbar shows your stats.
 
 Firefox removes temporary add-ons when it closes, so repeat these steps after a restart.
 

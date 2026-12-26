@@ -1,19 +1,15 @@
 /* The menu under the toolbar button, in the colours of the reel screen. */
 body {
-    --emerald: #002e23;
-    --beige: #fdfbd4;
-    --brown: #2e1a0e;
-
     box-sizing: border-box;
-    width: 220px;
+    width: 360px;
     margin: 0;
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 12px;
-    padding: 20px;
-    font: 600 17px/1.4 "Antidote Fredoka", system-ui, sans-serif;
-    background: var(--emerald);
+    padding: 24px 32px;
+    font: 400 16px/1.4 "Antidote Fredoka", system-ui, sans-serif;
+    color: #fdfbd4;
+    background: #002e23;
 }
 
 img {
@@ -21,22 +17,34 @@ img {
     height: 64px;
 }
 
-button {
+h1 {
+    margin: 12px 0 4px;
+    font-size: 22px;
+    font-weight: 600;
+}
+
+dl {
     width: 100%;
-    padding: 12px;
-    border: 0;
-    border-radius: 12px;
-    font: inherit;
-    color: var(--brown);
-    background: var(--beige);
-    cursor: pointer;
+    margin: 0;
 }
 
-button:hover {
-    background: #fff;
+/* One line for each number, with its name on the left. */
+dl div {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    padding: 12px 0;
+    border-bottom: 1px solid rgb(253 251 212 / 20%);
 }
 
-button:focus-visible {
-    outline: 3px solid var(--beige);
-    outline-offset: 2px;
+dd {
+    margin: 0;
+    font-size: 20px;
+    font-weight: 600;
+}
+
+p {
+    margin: 12px 0 0;
+    font-size: 14px;
+    opacity: 0.75;
 }
