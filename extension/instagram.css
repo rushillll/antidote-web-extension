@@ -41,7 +41,7 @@ html[data-antidote-page="explore"] main a[href*="/reel/"] {
 /* The screen that covers a reel when one is opened. instagram.js puts it in the reel's box. */
 #antidote-screen {
     /* #002e23, letting a little of the blurred reel through. */
-    --emerald: rgb(0 46 35 / 85%);
+    --emerald: rgb(0 46 35 / 78%);
     --beige: #fdfbd4;
     --brown: #2e1a0e;
 
