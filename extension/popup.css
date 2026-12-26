@@ -1,12 +1,12 @@
 /* The menu under the toolbar button, in the colours of the reel screen. */
 body {
     box-sizing: border-box;
-    width: 260px;
+    width: 360px;
     margin: 0;
     display: flex;
     flex-direction: column;
     align-items: center;
-    padding: 20px;
+    padding: 24px 32px;
     font: 400 16px/1.4 "Antidote Fredoka", system-ui, sans-serif;
     color: #fdfbd4;
     background: #002e23;
@@ -33,7 +33,7 @@ dl div {
     display: flex;
     justify-content: space-between;
     align-items: baseline;
-    padding: 10px 0;
+    padding: 12px 0;
     border-bottom: 1px solid rgb(253 251 212 / 20%);
 }
 
